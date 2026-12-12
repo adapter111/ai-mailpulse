@@ -1,0 +1,55 @@
+import { connection } from "next/server";
+
+import type {
+  AnalysisOverview,
+  DashboardBreakdown,
+  DashboardSummary,
+  Health,
+  ImportRecord,
+  RequestDetail,
+  RequestPage,
+} from "@/types/api";
+
+/**
+ * Calls the FastAPI backend. Server Components only: API_URL is not exposed to the browser.
+ * Returns null when the backend can't be reached or fails, so pages can show an error state.
+ */
+async function get<T>(path: string, acceptStatus: number[] = []): Promise<T | null> {
+  await connection();
+  const baseUrl = process.env.API_URL ?? "http://127.0.0.1:8000";
+  try {
+    const response = await fetch(`${baseUrl}/api${path}`, {
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok && !acceptStatus.includes(response.status)) {
+      console.error(`GET ${path} failed with status ${response.status}`);
+      return null;
+    }
+    return (await response.json()) as T;
+  } catch (error) {
+    console.error(`GET ${path} failed`, error);
+    return null;
+  }
+}
+
+export const getDashboardSummary = () => get<DashboardSummary>("/dashboard/summary");
+
+// The health endpoint answers 503 with a normal body when the database is down.
+export const getHealth = () => get<Health>("/health", [503]);
+
+export const getImports = () => get<ImportRecord[]>("/imports");
+
+export const getAnalysis = () => get<AnalysisOverview>("/analysis");
+
+export const getDashboardBreakdown = () => get<DashboardBreakdown>("/dashboard/breakdown");
+
+export const getRequests = (query: string) => get<RequestPage>(`/requests?${query}`);
+
+/** Returns "missing" when there is no such request, and null when the backend fails. */
+export async function getRequest(id: string): Promise<RequestDetail | "missing" | null> {
+  const result = await get<RequestDetail | { detail: unknown }>(
+    `/requests/${encodeURIComponent(id)}`,
+    [404, 422],
+  );
+  return result && "detail" in result ? "missing" : result;
+}

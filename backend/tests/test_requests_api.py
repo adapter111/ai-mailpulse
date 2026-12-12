@@ -1,0 +1,160 @@
+from datetime import UTC, datetime
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.api.dependencies import get_current_user
+from app.models import AIAnalysis, AuditLog, CustomerRequest, Import, User
+from tests.test_gemini import VALID
+
+
+def make_request(external_id: str, message: str, day: int | None = None, **values):
+    """A request. `analyses` lists overrides for each of its analyses, oldest first."""
+    analyses = values.pop("analyses", [])
+    return CustomerRequest(
+        external_id=external_id,
+        customer_message=message,
+        content_hash="0" * 64,
+        submitted_at=datetime(2026, 11, day, tzinfo=UTC) if day else None,
+        analyses=[
+            AIAnalysis(model_name="test", raw_response={}, **(VALID | changes))
+            for changes in analyses
+        ],
+        **values,
+    )
+
+
+@pytest.fixture
+def requests(session: Session) -> dict[str, CustomerRequest]:
+    items = [
+        make_request(
+            "T-1", "Where is my parcel?", 1, category="delivery", priority="high", analyses=[{}]
+        ),
+        make_request(
+            "T-2", "Charged twice, 100% sure", 3, category="payment", priority="critical",
+            status="resolved", analyses=[{"requires_human_review": True}],
+        ),
+        # Analyzed twice: only the second result counts.
+        make_request(
+            "T-3", "Thanks!", 2, category="positive_feedback", priority="low",
+            analyses=[
+                {"requires_human_review": True},
+                {"sentiment": "positive", "summary": "Happy customer"},
+            ],
+        ),
+        make_request("T-4", "Not analyzed yet"),
+    ]  # fmt: skip
+    session.add(Import(user_id=get_current_user(session).id, filename="own.csv", requests=items))
+    other = User(email="other@example.com")
+    session.add(other)
+    session.flush()
+    session.add(
+        Import(
+            user_id=other.id,
+            filename="other.csv",
+            requests=[make_request("X-1", "Someone else's", category="other", analyses=[{}])],
+        )
+    )
+    session.commit()
+    return {item.external_id: item for item in session.scalars(select(CustomerRequest))}
+
+
+def ids(client: TestClient, **params) -> list[str]:
+    response = client.get("/api/requests", params=params)
+    assert response.status_code == 200
+    return [item["external_id"] for item in response.json()["items"]]
+
+
+def test_list_is_newest_first_with_undated_last(client: TestClient, requests):
+    page = client.get("/api/requests").json()
+    assert [item["external_id"] for item in page["items"]] == ["T-2", "T-3", "T-1", "T-4"]
+    assert (page["total"], page["page"], page["pages"]) == (4, 1, 1)
+    thanks, pending = page["items"][1], page["items"][3]
+    assert thanks["summary"] == "Happy customer"
+    assert thanks["sentiment"] == "positive"
+    assert thanks["needs_review"] is False
+    assert pending["summary"] is None
+    assert pending["needs_review"] is False
+
+
+@pytest.mark.parametrize(
+    ("params", "expected"),
+    [
+        ({"category": "delivery"}, ["T-1"]),
+        ({"priority": "critical"}, ["T-2"]),
+        ({"status": "resolved"}, ["T-2"]),
+        ({"sentiment": "positive"}, ["T-3"]),
+        ({"needs_review": True}, ["T-2"]),
+        ({"search": "WHERE is"}, ["T-1"]),
+        ({"search": "t-4"}, ["T-4"]),
+        ({"search": "happy"}, ["T-3"]),
+        # % is an ordinary character, not a wildcard.
+        ({"search": "100%"}, ["T-2"]),
+        ({"search": "t%s"}, []),
+        ({"sentiment": "negative", "priority": "high"}, ["T-1"]),
+    ],
+)
+def test_filters(client: TestClient, requests, params: dict, expected: list[str]):
+    assert ids(client, **params) == expected
+
+
+def test_pages(client: TestClient, session: Session):
+    items = [make_request(f"N-{number}", "Hello") for number in range(30)]
+    session.add(Import(user_id=get_current_user(session).id, filename="a.csv", requests=items))
+    session.commit()
+    first, second = ids(client), ids(client, page=2)
+    assert (len(first), len(second)) == (25, 5)
+    assert len({*first, *second}) == 30
+    assert client.get("/api/requests").json()["pages"] == 2
+    # Past the end, the last page is returned.
+    assert client.get("/api/requests", params={"page": 99}).json()["page"] == 2
+
+
+@pytest.mark.parametrize("params", [{"category": "nope"}, {"page": 0}, {"search": "a\0b"}])
+def test_invalid_filters(client: TestClient, params: dict):
+    assert client.get("/api/requests", params=params).status_code == 422
+
+
+def test_details(client: TestClient, requests):
+    detail = client.get(f"/api/requests/{requests['T-3'].id}").json()
+    assert detail["filename"] == "own.csv"
+    assert detail["analysis"]["summary"] == "Happy customer"
+    pending = client.get(f"/api/requests/{requests['T-4'].id}").json()
+    assert pending["analysis"] is None
+
+
+def test_unknown_and_other_users_requests(client: TestClient, requests):
+    for request_id in (2_000_000_000, requests["X-1"].id):
+        assert client.get(f"/api/requests/{request_id}").status_code == 404
+        response = client.patch(f"/api/requests/{request_id}", json={"status": "closed"})
+        assert response.status_code == 404
+
+
+def test_status_change_is_logged_once(client: TestClient, session: Session, requests):
+    url = f"/api/requests/{requests['T-1'].id}"
+    for _ in range(2):
+        assert client.patch(url, json={"status": "resolved"}).json()["status"] == "resolved"
+    (entry,) = session.scalars(select(AuditLog)).all()
+    assert (entry.entity_type, entry.entity_id) == ("request", requests["T-1"].id)
+    assert (entry.old_value, entry.new_value) == ({"status": "new"}, {"status": "resolved"})
+    assert client.get("/api/dashboard/summary").json()["open_requests"] == 2
+    assert client.patch(url, json={"status": "nope"}).status_code == 422
+
+
+def test_breakdown(client: TestClient, requests):
+    breakdown = client.get("/api/dashboard/breakdown").json()
+    categories = {item["value"]: item for item in breakdown["by_category"]}
+    assert len(categories) == 8
+    assert categories["delivery"] == {"value": "delivery", "count": 1, "percent": 33.3}
+    # Belongs to another user.
+    assert categories["other"]["count"] == 0
+    assert [item["count"] for item in breakdown["by_priority"]] == [1, 0, 1, 1]
+    assert [item["count"] for item in breakdown["by_sentiment"]] == [1, 0, 2]
+    assert breakdown["uncategorized"] == 1
+
+
+def test_breakdown_without_requests(client: TestClient):
+    breakdown = client.get("/api/dashboard/breakdown").json()
+    assert {item["percent"] for item in breakdown["by_category"]} == {0}

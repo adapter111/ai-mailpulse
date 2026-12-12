@@ -1,0 +1,260 @@
+ticket_id,created_at,channel,message
+REQ-1001,2026-10-12 09:55,email,"The coffee grinder gave me an electric shock this morning. This is dangerous, please contact me today."
+REQ-1002,2026-10-12 10:00,email,Thanks to your support team for sorting out order #56791 so quickly.
+REQ-1003,2026-10-12 11:06,chat,Tracking link for #52337 gives an error page. Has it been sent at all? Thank you in advance.
+REQ-1004,2026-10-12 13:02,email,How long does a refund take? Your warehouse confirmed my return of #54851 last week.
+REQ-1005,2026-10-12 13:04,email,"Hi there. Great service, my question about #50659 was answered in ten minutes."
+REQ-1006,2026-10-12 13:31,contact form,"Hi, I tried to pay by bank transfer and got an error, but the money has left my account. Thanks."
+REQ-1007,2026-10-12 13:33,email,"Hello, the delivery window was yesterday between 10 and 14. I stayed home all day and nobody came. Order #56899. Regards."
+REQ-1008,2026-10-12 15:33,chat,Hi there. The delivery window was yesterday between 10 and 14. I stayed home all day and nobody came. Order #53827. Regards.
+REQ-1009,2026-10-13 08:35,chat,"I'd like to return the office chair, it doesn't suit me. What are the steps? Thank you in advance."
+REQ-1010,2026-10-13 14:00,chat,The search on your site shows no results for anything since this morning.
+REQ-1011,2026-10-14 11:47,chat,Received the water bottle with a big scratch on the side. Order #54405.
+REQ-1012,2026-10-14 12:06,email,Can I get an invoice with company details for order #54101? Thank you in advance.
+REQ-1013,2026-10-14 14:50,contact form,"Hello, my card keeps getting declined at checkout but it works everywhere else. Thank you in advance."
+REQ-1014,2026-10-15 07:29,email,The backpack looks nothing like the photos. The colour is completely different.
+REQ-1015,2026-10-15 11:25,email,Hi there. I returned the desk lamp 4 days ago and still haven't received my money back. Order #56779. Thank you in advance.
+REQ-1016,2026-10-15 11:59,email,Is the mechanical keyboard made of recycled materials? Thank you in advance.
+REQ-1017,2026-10-15 17:44,contact form,What's the difference between the two versions of the bed linen set on your site? Thanks.
+REQ-1018,2026-10-15 22:07,chat,"Hi, still waiting for the bed linen set. Tracking has said 'in transit' for 10 days now. Thanks."
+REQ-1019,2026-10-16 18:39,contact form,"I can't upload a photo to the return form, it just keeps loading. Please help."
+REQ-1020,2026-10-16 18:43,chat,You sent me the wrong item. I ordered the yoga mat and got something else. Order #50472.
+REQ-1021,2026-10-17 09:03,contact form,Good morning. Can the smart watch be shipped to Ireland? Regards.
+REQ-1022,2026-10-17 17:46,email,Good morning. Is the office chair made of recycled materials?
+REQ-1023,2026-10-17 19:35,email,"Hello, the winter jacket looks nothing like the photos. The colour is completely different. Regards."
+REQ-1024,2026-10-18 19:25,chat,"Good morning. Very happy with the water bottle, my sister is ordering one too."
+REQ-1025,2026-10-18 20:03,email,Good morning. How long does a refund take? Your warehouse confirmed my return of #49013 last week.
+REQ-1026,2026-10-19 07:50,email,Hi there. I cancelled #52246 within an hour but was charged anyway. Please refund me. Please help.
+REQ-1027,2026-10-19 09:28,chat,"Hi, the electric kettle looks nothing like the photos. The colour is completely different. Thank you in advance."
+REQ-1028,2026-10-19 14:04,email,"Hi, could you tell me when order #55434 will ship? The confirmation said 24 hours and it's been 3 days. Thank you in advance."
+REQ-1029,2026-10-19 17:35,contact form,"Hi there. Very happy with the smart watch, my sister is ordering one too."
+REQ-1030,2026-10-19 18:57,chat,"Does the smart watch come with a warranty, and how long is it?"
+REQ-1031,2026-10-19 19:50,email,"Good morning. I tried to pay by bank transfer and got an error, but the money has left my account. Regards."
+REQ-1032,2026-10-20 10:25,email,Good morning. The search on your site shows no results for anything since this morning. Thank you in advance.
+REQ-1033,2026-10-20 11:30,email,"Hi, is the coffee grinder going to be back in stock before the holidays?"
+REQ-1034,2026-10-20 12:08,email,I was charged twice for order #55624. Please return the second payment. Thank you in advance.
+REQ-1035,2026-10-20 13:51,email,"Hi, you refunded only part of order #51714. The water bottle is missing from the refund. Thanks."
+REQ-1036,2026-10-20 15:03,chat,"Hello, the courier marked order #53111 as delivered but nothing was left at my door. I checked with the neighbours too. Thank you in advance."
+REQ-1037,2026-10-20 15:59,email,"There are parts missing from the box of the desk lamp, so I can't put it together. Please help."
+REQ-1038,2026-10-20 16:28,email,"Please remove me from your mailing list, I've unsubscribed twice."
+REQ-1039,2026-10-20 20:57,email,Still waiting for the bluetooth speaker. Tracking has said 'in transit' for 13 days now. Thanks.
+REQ-1040,2026-10-20 22:39,contact form,I returned the bed linen set 13 days ago and still haven't received my money back. Order #53636. Regards.
+REQ-1041,2026-10-21 10:57,email,Your website crashes every time I open my basket on my phone. Please help.
+REQ-1042,2026-10-21 13:18,email,Good morning. Is the phone case available in any other colours?
+REQ-1041,2026-10-21 10:57,email,Your website crashes every time I open my basket on my phone. Please help.
+REQ-1043,2026-10-21 15:02,contact form,"The mechanical keyboard gave me an electric shock this morning. This is dangerous, please contact me today."
+REQ-1044,2026-10-21 19:09,contact form,"Hello, courier left the parcel with the bed linen set out in the rain and the box is soaked. Contents look ok but please tell them."
+REQ-1045,2026-10-22 09:51,email,"I tried to pay by bank transfer and got an error, but the money has left my account. Regards."
+REQ-1046,2026-10-22 18:05,contact form,You refunded only part of order #51716. The running shoes are missing from the refund. Thanks.
+REQ-1047,2026-10-23 15:39,chat,The courier marked order #56632 as delivered but nothing was left at my door. I checked with the neighbours too.
+REQ-1048,2026-10-23 17:26,contact form,"Hi there. Great service, my question about #53218 was answered in ten minutes."
+REQ-1049,2026-10-24 17:04,chat,Quality of the yoga mat has gone downhill. My previous one lasted years and this one broke in 4 days. Regards.
+REQ-1050,2026-10-24 18:09,chat,Is the winter jacket going to be back in stock before the holidays?
+REQ-1051,2026-10-25 08:15,contact form,"Hi, received the bluetooth speaker with a big scratch on the side. Order #48691. Thank you in advance."
+REQ-1052,2026-10-25 16:32,email,Just wanted to say the running shoes are fantastic. Thank you!
+REQ-1053,2026-10-26 09:42,email,"There are parts missing from the box of the air fryer, so I can't put it together. Thanks."
+REQ-1054,2026-10-26 13:45,email,My order #52148 was supposed to arrive 8 days ago and the tracking hasn't changed since. Where is it? Please help.
+REQ-1055,2026-10-26 15:27,email,"Good morning. I'd like to return the coffee grinder, it doesn't suit me. What are the steps? Thank you in advance."
+REQ-1056,2026-10-26 19:01,email,Can the office chair be shipped to Ireland? Regards.
+REQ-1057,2026-10-26 20:42,email,Refund for #56301 was promised within 5 days. It has been 7. Please check.
+REQ-1058,2026-10-26 22:01,email,"Hi, the smart watch arrived a day early and was packed really well. Will order again."
+REQ-1059,2026-10-26 22:43,email,Is there a delay with deliveries at the moment? Ordered the water bottle on express shipping 14 days ago. Please help.
+REQ-1060,2026-10-27 13:14,email,Quality of the smart watch has gone downhill. My previous one lasted years and this one broke in 9 days. Please help.
+REQ-1061,2026-10-27 22:57,email,My saved card was used for 5 purchases I don't recognise on your site. I need help right now.
+REQ-1062,2026-10-28 08:00,contact form,I returned the electric kettle 10 days ago and still haven't received my money back. Order #56425. Please help.
+REQ-1063,2026-10-28 08:39,contact form,Quality of the electric kettle has gone downhill. My previous one lasted years and this one broke in 12 days. Thanks.
+REQ-1064,2026-10-28 11:15,contact form,"Hi, could you tell me when order #56371 will ship? The confirmation said 24 hours and it's been 8 days. Thanks."
+REQ-1065,2026-10-28 13:15,email,"Does the desk lamp come with a warranty, and how long is it? Please help."
+REQ-1066,2026-10-28 13:22,chat,My card keeps getting declined at checkout but it works everywhere else. Please help.
+REQ-1067,2026-10-28 14:44,contact form,Payment went through in my bank app but the order still shows 'awaiting payment'. Number #55527. Thanks.
+REQ-1068,2026-10-28 16:39,email,"Hi, the app logs me out whenever I try to view order #51566. Thanks."
+REQ-1069,2026-10-28 19:13,chat,"Hello, great service, my question about #49479 was answered in ten minutes."
+REQ-1070,2026-10-29 11:38,contact form,Hi there. Second bluetooth speaker I've bought from you and it's just as good as the first.
+REQ-1071,2026-10-29 13:53,contact form,"I'd like to return the water bottle, it doesn't suit me. What are the steps?"
+REQ-1072,2026-10-29 19:20,chat,Hi there. Still waiting for the phone case. Tracking has said 'in transit' for 8 days now. Please help.
+REQ-1073,2026-10-30 09:23,email,My bluetooth speaker is stuck at the depot according to the courier. They told me to contact you.
+REQ-1074,2026-10-30 17:46,chat,Is the winter jacket made of recycled materials?
+REQ-1075,2026-10-30 21:35,chat,
+REQ-1076,2026-10-31 07:16,email,Payment went through in my bank app but the order still shows 'awaiting payment'. Number #56963.
+REQ-1077,2026-11-01 16:29,email,The search on your site shows no results for anything since this morning. Thanks.
+REQ-1078,2026-11-01 20:46,chat,"Hi there. Does the coffee grinder come with a warranty, and how long is it?"
+REQ-1079,2026-11-02 07:34,email,The smart watch looks nothing like the photos. The colour is completely different. Please help.
+REQ-1080,2026-11-02 08:11,email,My smart watch is stuck at the depot according to the courier. They told me to contact you.
+REQ-1081,2026-11-02 10:04,chat,The electric kettle looks nothing like the photos. The colour is completely different. Thank you in advance.
+REQ-1082,2026-11-02 12:21,email,Hi there. Can I get an invoice with company details for order #53231? Thanks.
+REQ-1083,2026-11-02 17:23,contact form,Are you open to a partnership with a local sports club?
+REQ-1084,2026-11-02 19:59,email,Is the smart watch made of recycled materials?
+REQ-1085,2026-11-03 07:47,email,Do you offer instalments on the mechanical keyboard? Please help.
+REQ-1086,2026-11-03 10:52,contact form,Quality of the smart watch has gone downhill. My previous one lasted years and this one broke in 11 days.
+REQ-1087,2026-11-03 14:36,email,Good morning. The desk lamp stopped working after 11 days. Really disappointed for this price. Regards.
+REQ-1088,2026-11-03 16:31,email,Good morning. I returned the winter jacket 10 days ago and still haven't received my money back. Order #50797. Thanks.
+REQ-1089,2026-11-03 17:12,email,Good morning. The courier marked order #48522 as delivered but nothing was left at my door. I checked with the neighbours too. Thanks.
+REQ-1090,2026-11-03 19:03,chat,"The bluetooth speaker gave me an electric shock this morning. This is dangerous, please contact me today."
+REQ-1091,2026-11-03 21:58,contact form,Payment went through in my bank app but the order still shows 'awaiting payment'. Number #55002.
+REQ-1092,2026-11-04 07:08,email,"Hi, does the mechanical keyboard come with a warranty, and how long is it?"
+REQ-1093,2026-11-04 16:16,contact form,"Hi, I cancelled #51910 within an hour but was charged anyway. Please refund me. Thank you in advance."
+REQ-1094,2026-11-04 17:48,email,"Hi there. Does the bed linen set come with a warranty, and how long is it?"
+REQ-1095,2026-11-05 16:52,contact form,"Hi, my desk lamp is stuck at the depot according to the courier. They told me to contact you."
+REQ-1096,2026-11-05 20:23,email,"Hello, second water bottle I've bought from you and it's just as good as the first."
+REQ-1097,05/11/2026,email,Still waiting for the air fryer. Tracking has said 'in transit' for 4 days now. Please help.
+REQ-1098,2026-11-05 21:12,email,Good morning. The delivery window was yesterday between 10 and 14. I stayed home all day and nobody came. Order #55774.
+REQ-1099,2026-11-06 07:51,contact form,Good morning. The return label you sent for #49320 has expired. Could you send a new one? Please help.
+REQ-1100,2026-11-06 08:24,email,"Hello, my order #49025 was supposed to arrive 3 days ago and the tracking hasn't changed since. Where is it?"
+REQ-1101,2026-11-06 09:16,email,"Hi, your website crashes every time I open my basket on my phone."
+REQ-1102,2026-11-06 10:10,email,"Hi, I'd like to return the desk lamp, it doesn't suit me. What are the steps? Thank you in advance."
+REQ-1103,2026-11-07 14:16,chat,"Great service, my question about #55947 was answered in ten minutes."
+REQ-1104,2026-11-08 09:13,chat,"Very happy with the electric kettle, my sister is ordering one too."
+REQ-1105,2026-11-08 13:05,email,"Hi, can the yoga mat be shipped to Ireland? Please help."
+REQ-1106,2026-11-08 14:35,chat,Page for the office chair shows a 404 error. Please help.
+REQ-1107,2026-11-09 07:39,chat,"Hi, is there a delay with deliveries at the moment? Ordered the smart watch on express shipping 10 days ago."
+REQ-1108,2026-11-09 10:40,contact form,"Hi there. There are parts missing from the box of the office chair, so I can't put it together."
+REQ-1109,2026-11-09 13:16,email,"Hello, quality of the air fryer has gone downhill. My previous one lasted years and this one broke in 12 days."
+REQ-1110,2026-11-09 13:25,chat,"I'd like to return the yoga mat, it doesn't suit me. What are the steps? Please help."
+REQ-1111,2026-11-09 16:52,chat,"Hi, I'd like to return the yoga mat, it doesn't suit me. What are the steps? Thanks."
+REQ-1112,2026-11-09 20:31,contact form,"I tried to pay by bank transfer and got an error, but the money has left my account. Please help."
+REQ-1113,2026-11-10 07:03,chat,Thanks to your support team for sorting out order #54499 so quickly.
+REQ-1114,2026-11-10 08:50,contact form,You sent me the wrong item. I ordered the bed linen set and got something else. Order #49036. Please help.
+REQ-1115,2026-11-10 09:06,email,My bed linen set is stuck at the depot according to the courier. They told me to contact you.
+REQ-1116,2026-11-10 11:18,chat,"Hello, is the phone case available in any other colours?"
+REQ-1117,2026-11-10 13:59,email,"Hello, the desk lamp stopped working after 12 days. Really disappointed for this price. Regards."
+REQ-1118,2026-11-10 19:39,email,Third time I'm writing about order #50997. Nobody answers and the parcel is 12 days late.
+REQ-1119,2026-11-10 20:07,chat,Just wanted to say the water bottle is fantastic. Thank you!
+REQ-1118,2026-11-10 19:39,email,Third time I'm writing about order #50997. Nobody answers and the parcel is 12 days late.
+REQ-1120,2026-11-10 20:24,email,"Hi, paid extra for next-day delivery and the air fryer took 11 days. I would like the shipping fee back."
+REQ-1121,2026-11-10 21:58,contact form,What's the difference between the two versions of the coffee grinder on your site?
+REQ-1122,2026-11-11 16:26,email,Good morning. I can't log in. The password reset email never arrives.
+REQ-1123,2026-11-11 18:16,contact form,Can the electric kettle be shipped to Ireland?
+REQ-1124,2026-11-12 10:24,contact form,"Good morning. I need to change the delivery address for #53017, I typed the wrong flat number. Thanks."
+REQ-1125,2026-11-12 13:25,contact form,Good morning. Second water bottle I've bought from you and it's just as good as the first.
+REQ-1126,2026-11-12 15:19,email,I returned the desk lamp 6 days ago and still haven't received my money back. Order #48397. Please help.
+REQ-1127,2026-11-13 12:24,chat,Tracking link for #48673 gives an error page. Has it been sent at all? Regards.
+REQ-1128,2026-11-14 08:02,chat,Hi there. Paid extra for next-day delivery and the winter jacket took 14 days. I would like the shipping fee back. Regards.
+REQ-1129,2026-11-14 14:47,chat,"Hello, can I get an invoice with company details for order #52815? Thank you in advance."
+REQ-1130,2026-11-14 17:03,email,"I need to change the delivery address for #49413, I typed the wrong flat number. Regards."
+REQ-1131,2026-11-14 19:06,email,Hi there. Still waiting for the winter jacket. Tracking has said 'in transit' for 9 days now.
+REQ-1132,2026-11-14 19:50,email,"Hi, I cancelled #56085 within an hour but was charged anyway. Please refund me."
+REQ-1133,2026-11-15 09:03,chat,Courier left the parcel with the water bottle out in the rain and the box is soaked. Contents look ok but please tell them. Thank you in advance.
+REQ-1134,2026-11-15 11:40,email,"Hello, I can't upload a photo to the return form, it just keeps loading. Please help."
+REQ-1135,2026-11-15 12:09,email,"Someone has placed orders from my account that I did not make, including #50651. Please block it immediately!"
+REQ-1136,2026-11-15 14:41,contact form,Is the smart watch going to be back in stock before the holidays? Please help.
+REQ-1137,2026-11-15 17:10,email,The discount code from your newsletter didn't apply and I paid full price for the running shoes.
+REQ-1138,2026-11-16 07:22,contact form,"Hello, the courier marked order #53688 as delivered but nothing was left at my door. I checked with the neighbours too. Thank you in advance."
+REQ-1139,2026-11-16 07:36,email,Hi there. What's the difference between the two versions of the office chair on your site? Thank you in advance.
+REQ-1140,2026-11-16 07:39,chat,"Good morning. There are parts missing from the box of the office chair, so I can't put it together. Thank you in advance."
+REQ-1141,2026-11-16 09:47,email,My order #53954 was supposed to arrive 6 days ago and the tracking hasn't changed since. Where is it? Regards.
+REQ-1142,2026-11-16 13:08,contact form,Refund for #50705 was promised within 5 days. It has been 13. Please check.
+REQ-1143,2026-11-16 16:30,chat,Still waiting for the winter jacket. Tracking has said 'in transit' for 13 days now. Thanks.
+REQ-1144,2026-11-16 16:52,email,"Good morning. Does the yoga mat come with a warranty, and how long is it? Please help."
+REQ-1145,2026-11-16 20:33,email,Still waiting for the air fryer. Tracking has said 'in transit' for 14 days now. Thank you in advance.
+REQ-1146,2026-11-16 22:50,email,Tracking link for #53351 gives an error page. Has it been sent at all? Please help.
+REQ-1147,2026-11-17 07:59,chat,"The yoga mat arrived broken. I have photos if you need them, order #50446."
+REQ-1148,2026-11-17 08:07,chat,Good morning. The bluetooth speaker arrived a day early and was packed really well. Will order again.
+REQ-1149,2026-11-17 09:36,chat,"Hi, could you tell me when order #55144 will ship? The confirmation said 24 hours and it's been 3 days. Thanks."
+REQ-1150,2026-11-17 15:25,email,"Hi there. The bluetooth speaker arrived broken. I have photos if you need them, order #48188. Thank you in advance."
+REQ-1151,2026-11-17 15:57,chat,"Hi there. Great service, my question about #50608 was answered in ten minutes."
+REQ-1152,2026-11-17 16:04,contact form,The app logs me out whenever I try to view order #55830. Please help.
+REQ-1153,2026-11-17 16:52,email,Third time I'm writing about order #56164. Nobody answers and the parcel is 5 days late. Regards.
+REQ-1154,2026-11-17 18:09,email,Tracking link for #48505 gives an error page. Has it been sent at all? Regards.
+REQ-1155,2026-11-17 18:21,chat,Do you offer instalments on the desk lamp? Thank you in advance.
+REQ-1156,2026-11-17 19:10,contact form,"Hello, I cancelled #54174 within an hour but was charged anyway. Please refund me."
+REQ-1157,2026-11-17 19:21,email,The battery in the bluetooth speaker is swollen and getting hot. What should I do with it?
+REQ-1158,2026-11-17 20:37,email,"Hi, can the winter jacket be shipped to Ireland?"
+REQ-1159,2026-11-17 21:08,email,
+REQ-1160,2026-11-19 15:10,contact form,"Hello, can I get a refund instead of store credit? I never agreed to a voucher for the bluetooth speaker. Thank you in advance."
+REQ-1161,2026-11-19 17:27,email,"Hi, could you tell me when order #53749 will ship? The confirmation said 24 hours and it's been 7 days."
+REQ-1162,2026-11-19 17:49,contact form,"I need to change the delivery address for #52712, I typed the wrong flat number. Please help."
+REQ-1163,2026-11-20 09:27,chat,"Hi, could you tell me when order #55013 will ship? The confirmation said 24 hours and it's been 11 days. Please help."
+REQ-1164,2026-11-20 09:36,email,The courier marked order #48539 as delivered but nothing was left at my door. I checked with the neighbours too.
+REQ-1165,2026-11-20 10:15,email,Third time I'm writing about order #49834. Nobody answers and the parcel is 3 days late. Regards.
+REQ-1166,2026-11-20 21:05,contact form,Page for the smart watch shows a 404 error. Thanks.
+REQ-1167,2026-11-21 07:54,contact form,"Hello, my order #51831 was supposed to arrive 12 days ago and the tracking hasn't changed since. Where is it?"
+REQ-1168,2026-11-21 13:37,contact form,I cancelled #53227 within an hour but was charged anyway. Please refund me.
+REQ-1169,2026-11-21 22:15,email,"There are parts missing from the box of the desk lamp, so I can't put it together."
+REQ-1170,2026-11-22 08:40,email,Do you offer instalments on the air fryer? Thanks.
+REQ-1171,2026-11-22 15:18,contact form,Second electric kettle I've bought from you and it's just as good as the first.
+REQ-1172,2026-11-22 18:57,email,"Does the winter jacket come with a warranty, and how long is it?"
+REQ-1173,2026-11-22 19:47,chat,Hi there. Do you offer instalments on the air fryer? Thank you in advance.
+REQ-1174,2026-11-23 13:52,email,Good morning. Is there a delay with deliveries at the moment? Ordered the coffee grinder on express shipping 11 days ago. Thank you in advance.
+REQ-1175,2026-11-23 16:16,chat,"I need to change the delivery address for #50338, I typed the wrong flat number. Please help."
+REQ-1176,2026-11-23 18:09,email,Hi there. The water bottle arrived a day early and was packed really well. Will order again.
+REQ-1177,2026-11-24 09:13,contact form,My order #50849 was supposed to arrive 4 days ago and the tracking hasn't changed since. Where is it?
+REQ-1178,2026-11-24 09:51,chat,Page for the electric kettle shows a 404 error.
+REQ-1179,2026-11-24 10:29,email,Would the phone case be suitable as a gift for a teenager? Do you do gift wrapping? Please help.
+REQ-1180,2026-11-24 11:15,email,Hi there. Can I get a refund instead of store credit? I never agreed to a voucher for the air fryer.
+REQ-1181,2026-11-24 11:21,email,"Hello, refund for #56318 was promised within 5 days. It has been 6. Please check. Thanks."
+REQ-1182,2026-11-24 16:29,chat,Good morning. I was charged twice for order #52214. Please return the second payment.
+REQ-1183,2026-11-24 16:47,email,You sent me the wrong item. I ordered the yoga mat and got something else. Order #54421.
+REQ-1184,2026-11-24 18:06,email,Is the electric kettle made of recycled materials? Regards.
+REQ-1185,2026-11-24 18:40,email,The battery in the smart watch is swollen and getting hot. What should I do with it?
+REQ-1186,2026-11-24 19:45,email,"Hi, what are the exact dimensions of the bluetooth speaker? The page doesn't say."
+REQ-1187,2026-11-24 20:44,email,Can I get an invoice with company details for order #51744? Regards.
+REQ-1188,2026-11-24 21:42,chat,"Hello, can I get a refund instead of store credit? I never agreed to a voucher for the backpack. Thank you in advance."
+REQ-1189,2026-11-25 10:10,chat,How long does a refund take? Your warehouse confirmed my return of #54295 last week. Thanks.
+REQ-1190,2026-11-25 20:17,contact form,Good morning. The discount code from your newsletter didn't apply and I paid full price for the coffee grinder. Regards.
+REQ-1191,2026-11-26 07:27,email,"I need to change the delivery address for #56155, I typed the wrong flat number."
+REQ-1192,2026-11-26 10:32,email,Is there a delay with deliveries at the moment? Ordered the bed linen set on express shipping 3 days ago. Regards.
+REQ-1193,2026-11-26 11:13,email,"Hello, my backpack is stuck at the depot according to the courier. They told me to contact you."
+REQ-1194,2026-11-26 13:20,email,Tracking link for #50090 gives an error page. Has it been sent at all?
+REQ-1195,2026-11-26 14:41,chat,Good morning. The phone case arrived a day early and was packed really well. Will order again.
+REQ-1196,2026-11-26 17:26,contact form,Quality of the smart watch has gone downhill. My previous one lasted years and this one broke in 13 days. Please help.
+REQ-1197,2026-11-26 20:29,chat,The app logs me out whenever I try to view order #55690. Thanks.
+REQ-1198,2026-11-26 21:44,chat,"Hi there. I need to change the delivery address for #52863, I typed the wrong flat number. Please help."
+REQ-1199,2026-11-27 08:00,chat,"Hello, the mechanical keyboard stopped working after 12 days. Really disappointed for this price."
+REQ-1200,2026-11-27 09:11,email,Paid extra for next-day delivery and the air fryer took 3 days. I would like the shipping fee back. Regards.
+REQ-1201,2026-11-27 10:58,email,"Hi, could you tell me when order #52948 will ship? The confirmation said 24 hours and it's been 5 days."
+REQ-1202,2026-11-27 11:21,email,Still waiting for the air fryer. Tracking has said 'in transit' for 10 days now. Thanks.
+REQ-1203,2026-11-27 12:57,email,Is the coffee grinder going to be back in stock before the holidays?
+REQ-1202,2026-11-27 11:21,email,Still waiting for the air fryer. Tracking has said 'in transit' for 10 days now. Thanks.
+REQ-1204,2026-11-27 14:52,email,The courier marked order #56078 as delivered but nothing was left at my door. I checked with the neighbours too. Please help.
+REQ-1205,2026-11-27 15:27,email,"Hello, second backpack I've bought from you and it's just as good as the first."
+REQ-1206,2026-11-27 17:27,chat,"Hi, could you tell me when order #52737 will ship? The confirmation said 24 hours and it's been 7 days. Please help."
+REQ-1207,2026-11-27 17:32,email,"Hi, could you tell me when order #51334 will ship? The confirmation said 24 hours and it's been 13 days."
+REQ-1208,2026-11-27 19:28,email,"I need to change the delivery address for #55789, I typed the wrong flat number."
+REQ-1209,2026-11-27 19:34,contact form,"I need to change the delivery address for #54528, I typed the wrong flat number."
+REQ-1210,2026-11-28 11:44,chat,Is there a delay with deliveries at the moment? Ordered the yoga mat on express shipping 5 days ago.
+REQ-1211,2026-11-28 13:33,contact form,Still waiting for the smart watch. Tracking has said 'in transit' for 11 days now. Thanks.
+REQ-1212,2026-11-29 10:46,chat,"Hello, there are parts missing from the box of the air fryer, so I can't put it together. Please help."
+REQ-1213,2026-11-30 07:56,chat,How long does a refund take? Your warehouse confirmed my return of #53096 last week. Please help.
+REQ-1214,2026-11-30 10:22,contact form,Good morning. Tracking link for #53258 gives an error page. Has it been sent at all? Thank you in advance.
+REQ-1215,2026-11-30 13:55,email,I can't log in. The password reset email never arrives. Thanks.
+REQ-1216,2026-11-30 15:36,contact form,"Hi, could you tell me when order #50749 will ship? The confirmation said 24 hours and it's been 7 days."
+REQ-1217,2026-11-30 16:16,email,"Hi, tracking link for #52283 gives an error page. Has it been sent at all? Thank you in advance."
+REQ-1218,2026-11-30 16:40,email,Refund for #52162 was promised within 5 days. It has been 3. Please check.
+REQ-1219,2026-11-30 16:55,chat,Still waiting for the bed linen set. Tracking has said 'in transit' for 11 days now. Thank you in advance.
+REQ-1220,2026-11-30 17:16,email,Can the mechanical keyboard be shipped to Ireland? Thanks.
+REQ-1221,2026-11-30 17:23,chat,Can I get an invoice with company details for order #55697?
+REQ-1222,2026-11-30 18:41,chat,"Hi, my card keeps getting declined at checkout but it works everywhere else. Thanks."
+REQ-1223,2026-11-30 19:11,chat,"Very happy with the backpack, my sister is ordering one too."
+REQ-1224,2026-11-30 19:29,chat,"There are parts missing from the box of the air fryer, so I can't put it together. Please help."
+REQ-1225,2026-11-30 21:45,email,Third time I'm writing about order #50571. Nobody answers and the parcel is 6 days late. Thank you in advance.
+REQ-1226,2026-12-01 08:16,email,"Someone has placed orders from my account that I did not make, including #48455. Please block it immediately!"
+REQ-1227,2026-12-01 11:17,chat,"Hi, is the air fryer made of recycled materials? Please help."
+REQ-1228,2026-12-01 12:24,chat,Thanks to your support team for sorting out order #55508 so quickly.
+REQ-1229,2026-12-01 13:05,contact form,Hi there. Received the office chair with a big scratch on the side. Order #53944. Please help.
+REQ-1230,2026-12-01 13:08,email,"I need to change the delivery address for #53046, I typed the wrong flat number."
+REQ-1231,2026-12-01 14:19,email,"Does the water bottle come with a warranty, and how long is it? Thanks."
+REQ-1232,2026-12-01 14:45,email,"Hi, the courier marked order #49298 as delivered but nothing was left at my door. I checked with the neighbours too. Thanks."
+REQ-1233,2026-12-01 17:38,email,I can't log in. The password reset email never arrives.
+REQ-1234,2026-12-01 18:02,email,"Hi, the courier marked order #48076 as delivered but nothing was left at my door. I checked with the neighbours too. Thank you in advance."
+REQ-1235,2026-12-01 18:27,chat,"Hi, could you tell me when order #51901 will ship? The confirmation said 24 hours and it's been 4 days. Thanks."
+REQ-1236,2026-12-01 21:06,chat,Please delete my account and all of my data.
+REQ-1237,2026-12-01 21:46,contact form,"I'd like to return the coffee grinder, it doesn't suit me. What are the steps? Regards."
+REQ-1238,2026-12-02 21:48,contact form,Hi there. Paid extra for next-day delivery and the running shoes took 8 days. I would like the shipping fee back. Thanks.
+REQ-1239,2026-12-02 22:03,chat,Still waiting for the winter jacket. Tracking has said 'in transit' for 3 days now. Regards.
+REQ-1240,2026-12-03 11:49,email,Hi there. Paid extra for next-day delivery and the desk lamp took 8 days. I would like the shipping fee back.
+REQ-1241,2026-12-03 16:17,email,"Hello, I was charged twice for order #48253. Please return the second payment. Thank you in advance."
+REQ-1242,2026-12-03 20:02,chat,My electric kettle is stuck at the depot according to the courier. They told me to contact you.
+REQ-1243,2026-12-03 21:57,email,My order #55822 was supposed to arrive 7 days ago and the tracking hasn't changed since. Where is it? Thanks.
+REQ-1244,2026-12-04 10:23,chat,Is there a delay with deliveries at the moment? Ordered the water bottle on express shipping 10 days ago.
+REQ-1245,2026-12-04 10:45,chat,Just wanted to say the bluetooth speaker is fantastic. Thank you!
+REQ-1246,2026-12-04 12:03,email,Tracking link for #50365 gives an error page. Has it been sent at all? Please help.
+REQ-1247,2026-12-04 14:24,email,"Hello, would the water bottle be suitable as a gift for a teenager? Do you do gift wrapping? Regards."
+REQ-1248,2026-12-05 09:00,contact form,"Hello, my bed linen set is stuck at the depot according to the courier. They told me to contact you."
+REQ-1249,2026-12-05 10:40,email,The delivery window was yesterday between 10 and 14. I stayed home all day and nobody came. Order #53439.
+REQ-1250,2026-12-05 11:28,email,The courier marked order #54852 as delivered but nothing was left at my door. I checked with the neighbours too.
+REQ-1251,2026-12-05 13:57,email,"Hello, how long does a refund take? Your warehouse confirmed my return of #55738 last week. Regards."
+REQ-1252,2026-12-06 11:01,contact form,Third time I'm writing about order #51665. Nobody answers and the parcel is 12 days late.
+REQ-1253,2026-12-06 11:15,chat,"Hi, the air fryer stopped working after 8 days. Really disappointed for this price."
+REQ-1254,2026-12-06 15:56,chat,"The phone case arrived broken. I have photos if you need them, order #55808."
+REQ-1255,2026-12-06 17:32,chat,"Hello, the courier marked order #48031 as delivered but nothing was left at my door. I checked with the neighbours too."
+REQ-1256,2026-12-06 20:53,email,Hi there. Tracking link for #56494 gives an error page. Has it been sent at all? Thanks.

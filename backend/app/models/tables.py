@@ -1,0 +1,174 @@
+from datetime import datetime
+from typing import Any
+
+from sqlalchemy import ForeignKey, Index, String, Text
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.models.base import Base, CreatedAt, enum_column
+from app.models.enums import (
+    AnalysisStatus,
+    ApprovalStatus,
+    Category,
+    ConfidenceLevel,
+    ImportStatus,
+    Priority,
+    RequestStatus,
+    ReviewStatus,
+    Sentiment,
+)
+
+
+class User(CreatedAt, Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(String(320), unique=True)
+    # Empty for the built-in demo user: the MVP has no login.
+    password_hash: Mapped[str | None] = mapped_column(String(255))
+
+
+class Import(CreatedAt, Base):
+    __tablename__ = "imports"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    filename: Mapped[str] = mapped_column(String(255))
+    total_records: Mapped[int] = mapped_column(server_default="0")
+    processed_records: Mapped[int] = mapped_column(server_default="0")
+    failed_records: Mapped[int] = mapped_column(server_default="0")
+    duplicate_records: Mapped[int] = mapped_column(server_default="0")
+    status: Mapped[ImportStatus] = mapped_column(
+        enum_column(ImportStatus, "status"), server_default=ImportStatus.PENDING.value
+    )
+
+    requests: Mapped[list[CustomerRequest]] = relationship(
+        back_populates="import_", cascade="all, delete-orphan", passive_deletes=True
+    )
+
+
+class CustomerRequest(CreatedAt, Base):
+    """A customer message. Category and priority are the current values a person can edit;
+    what the AI originally suggested stays in `ai_analyses`."""
+
+    __tablename__ = "requests"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    import_id: Mapped[int] = mapped_column(ForeignKey("imports.id", ondelete="CASCADE"), index=True)
+    external_id: Mapped[str | None] = mapped_column(String(255))
+    customer_message: Mapped[str] = mapped_column(Text)
+    # SHA-256 of the normalized message, for duplicate detection and reusing analyses.
+    content_hash: Mapped[str] = mapped_column(String(64), index=True)
+    category: Mapped[Category | None] = mapped_column(enum_column(Category, "category"), index=True)
+    priority: Mapped[Priority | None] = mapped_column(enum_column(Priority, "priority"), index=True)
+    status: Mapped[RequestStatus] = mapped_column(
+        enum_column(RequestStatus, "status"),
+        server_default=RequestStatus.NEW.value,
+        index=True,
+    )
+    # When the customer sent the message. `created_at` is when it was imported.
+    submitted_at: Mapped[datetime | None] = mapped_column(index=True)
+    analysis_status: Mapped[AnalysisStatus] = mapped_column(
+        enum_column(AnalysisStatus, "analysis_status"),
+        server_default=AnalysisStatus.PENDING.value,
+        index=True,
+    )
+
+    import_: Mapped[Import] = relationship(back_populates="requests")
+    analyses: Mapped[list[AIAnalysis]] = relationship(
+        back_populates="request", cascade="all, delete-orphan", passive_deletes=True
+    )
+    notes: Mapped[list[RequestNote]] = relationship(
+        back_populates="request", cascade="all, delete-orphan", passive_deletes=True
+    )
+
+
+class RequestNote(CreatedAt, Base):
+    __tablename__ = "request_notes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    request_id: Mapped[int] = mapped_column(
+        ForeignKey("requests.id", ondelete="CASCADE"), index=True
+    )
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    content: Mapped[str] = mapped_column(Text)
+
+    request: Mapped[CustomerRequest] = relationship(back_populates="notes")
+
+
+class AIAnalysis(CreatedAt, Base):
+    """One AI result. Re-analysis adds a row, so earlier results remain as history."""
+
+    __tablename__ = "ai_analyses"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    request_id: Mapped[int] = mapped_column(
+        ForeignKey("requests.id", ondelete="CASCADE"), index=True
+    )
+    model_name: Mapped[str] = mapped_column(String(100))
+    category: Mapped[Category] = mapped_column(enum_column(Category, "category"))
+    priority: Mapped[Priority] = mapped_column(enum_column(Priority, "priority"))
+    sentiment: Mapped[Sentiment] = mapped_column(enum_column(Sentiment, "sentiment"))
+    summary: Mapped[str] = mapped_column(Text)
+    suggested_action: Mapped[str] = mapped_column(Text)
+    confidence_level: Mapped[ConfidenceLevel] = mapped_column(
+        enum_column(ConfidenceLevel, "confidence_level")
+    )
+    reasoning: Mapped[str] = mapped_column(Text)
+    requires_human_review: Mapped[bool]
+    raw_response: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    review_status: Mapped[ReviewStatus] = mapped_column(
+        enum_column(ReviewStatus, "review_status"), server_default=ReviewStatus.PENDING.value
+    )
+    reviewed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    reviewed_at: Mapped[datetime | None]
+
+    request: Mapped[CustomerRequest] = relationship(back_populates="analyses")
+
+
+class BusinessReport(CreatedAt, Base):
+    __tablename__ = "business_reports"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    import_id: Mapped[int] = mapped_column(ForeignKey("imports.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(255))
+    executive_summary: Mapped[str] = mapped_column(Text)
+    report_content: Mapped[str] = mapped_column(Text)
+    # The Python-calculated figures the report was written from.
+    statistics: Mapped[dict[str, Any]] = mapped_column(JSONB)
+
+
+class ActionItem(CreatedAt, Base):
+    """A task in the Business Action Center."""
+
+    __tablename__ = "action_items"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    report_id: Mapped[int] = mapped_column(
+        ForeignKey("business_reports.id", ondelete="CASCADE"), index=True
+    )
+    title: Mapped[str] = mapped_column(String(255))
+    description: Mapped[str] = mapped_column(Text)
+    priority: Mapped[Priority] = mapped_column(enum_column(Priority, "priority"))
+    source_data: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    suggested_next_step: Mapped[str] = mapped_column(Text)
+    approval_status: Mapped[ApprovalStatus] = mapped_column(
+        enum_column(ApprovalStatus, "approval_status"),
+        server_default=ApprovalStatus.PENDING.value,
+    )
+
+
+class AuditLog(CreatedAt, Base):
+    """Who changed what. Rows point at a record by type and id rather than by foreign key,
+    so the log survives deletion and can cover requests, reports and actions alike."""
+
+    __tablename__ = "audit_logs"
+    __table_args__ = (Index("ix_audit_logs_entity", "entity_type", "entity_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    entity_type: Mapped[str] = mapped_column(String(50))
+    entity_id: Mapped[int]
+    action: Mapped[str] = mapped_column(String(100))
+    old_value: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    new_value: Mapped[dict[str, Any] | None] = mapped_column(JSONB)

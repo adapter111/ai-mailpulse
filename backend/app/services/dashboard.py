@@ -1,0 +1,59 @@
+from enum import StrEnum
+
+from sqlalchemy import ColumnElement, func, select
+from sqlalchemy.orm import Session
+
+from app.models import CustomerRequest, Import, User
+from app.models.enums import Category, Priority, RequestStatus, Sentiment
+from app.schemas.dashboard import DashboardBreakdown, DashboardSummary, Share
+from app.services.requests import LatestAnalysis, needs_review, with_latest_analysis
+
+OPEN_STATUSES = (RequestStatus.NEW, RequestStatus.IN_PROGRESS)
+
+
+def get_summary(session: Session, user: User) -> DashboardSummary:
+    total, open_, review = session.execute(
+        with_latest_analysis(
+            select(
+                func.count(),
+                func.count().filter(CustomerRequest.status.in_(OPEN_STATUSES)),
+                func.count().filter(needs_review),
+            ),
+            user,
+        )
+    ).one()
+    imports = session.scalar(
+        select(func.count()).select_from(Import).where(Import.user_id == user.id)
+    )
+    return DashboardSummary(
+        total_requests=total, open_requests=open_, needs_review=review, total_imports=imports
+    )
+
+
+def get_breakdown(session: Session, user: User) -> DashboardBreakdown:
+    categories = _count_by(session, user, CustomerRequest.category)
+    return DashboardBreakdown(
+        by_category=_shares(Category, categories),
+        by_priority=_shares(Priority, _count_by(session, user, CustomerRequest.priority)),
+        by_sentiment=_shares(Sentiment, _count_by(session, user, LatestAnalysis.sentiment)),
+        uncategorized=categories.get(None, 0),
+    )
+
+
+def _count_by(session: Session, user: User, column: ColumnElement) -> dict:
+    rows = session.execute(
+        with_latest_analysis(select(column, func.count()), user).group_by(column)
+    )
+    return {value: count for value, count in rows}
+
+
+def _shares[T: StrEnum](values: type[T], counts: dict[T | None, int]) -> list[Share[T]]:
+    total = sum(counts.get(value, 0) for value in values)
+    return [
+        Share(
+            value=value,
+            count=counts.get(value, 0),
+            percent=round(100 * counts.get(value, 0) / total, 1) if total else 0,
+        )
+        for value in values
+    ]

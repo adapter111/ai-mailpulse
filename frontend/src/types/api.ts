@@ -1,0 +1,128 @@
+export type DashboardSummary = {
+  total_requests: number;
+  open_requests: number;
+  needs_review: number;
+  total_imports: number;
+};
+
+export type Health = {
+  status: "ok" | "degraded";
+  database: boolean;
+  gemini_configured: boolean;
+};
+
+export type ImportRecord = {
+  id: number;
+  filename: string;
+  total_records: number;
+  processed_records: number;
+  failed_records: number;
+  duplicate_records: number;
+  status: "pending" | "processing" | "completed" | "failed";
+  created_at: string;
+};
+
+export type ColumnMapping = {
+  customer_message: string | null;
+  external_id: string | null;
+  submitted_at: string | null;
+};
+
+export type ImportPreview = {
+  filename: string;
+  total_rows: number;
+  columns: string[];
+  sample_rows: string[][];
+  missing_values: Record<string, number>;
+  mapping: ColumnMapping;
+  check: {
+    ready: number;
+    duplicates: number;
+    failed: number;
+    unreadable_dates: number;
+    issues: { line: number; reason: string }[];
+  } | null;
+};
+
+export type AnalysisOverview = {
+  configured: boolean;
+  model: string;
+  pending: number;
+  completed: number;
+  failed: number;
+  job: {
+    running: boolean;
+    total: number;
+    completed: number;
+    failed: number;
+    message: string | null;
+  } | null;
+};
+
+export type Category =
+  | "delivery"
+  | "refund"
+  | "payment"
+  | "product_question"
+  | "product_complaint"
+  | "technical_issue"
+  | "positive_feedback"
+  | "other";
+export type Priority = "low" | "medium" | "high" | "critical";
+export type Sentiment = "positive" | "neutral" | "negative";
+export type RequestStatus = "new" | "in_progress" | "resolved" | "closed";
+
+export type Share<T> = { value: T; count: number; percent: number };
+
+export type DashboardBreakdown = {
+  by_category: Share<Category>[];
+  by_priority: Share<Priority>[];
+  by_sentiment: Share<Sentiment>[];
+  uncategorized: number;
+};
+
+export type RequestListItem = {
+  id: number;
+  external_id: string | null;
+  customer_message: string;
+  summary: string | null;
+  sentiment: Sentiment | null;
+  needs_review: boolean;
+  category: Category | null;
+  priority: Priority | null;
+  status: RequestStatus;
+  submitted_at: string | null;
+};
+
+export type RequestPage = {
+  items: RequestListItem[];
+  total: number;
+  page: number;
+  pages: number;
+};
+
+export type RequestDetail = {
+  id: number;
+  external_id: string | null;
+  customer_message: string;
+  category: Category | null;
+  priority: Priority | null;
+  status: RequestStatus;
+  analysis_status: "pending" | "completed" | "failed";
+  submitted_at: string | null;
+  imported_at: string;
+  filename: string;
+  analysis: {
+    model_name: string;
+    category: Category;
+    priority: Priority;
+    sentiment: Sentiment;
+    summary: string;
+    suggested_action: string;
+    confidence_level: "low" | "medium" | "high";
+    reasoning: string;
+    requires_human_review: boolean;
+    review_status: "pending" | "accepted" | "modified" | "rejected";
+    created_at: string;
+  } | null;
+};

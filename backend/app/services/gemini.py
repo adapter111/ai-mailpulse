@@ -1,0 +1,136 @@
+"""The only module that talks to Google Gemini."""
+
+import json
+import logging
+import time
+from dataclasses import dataclass
+from typing import Any, Protocol
+
+from google import genai
+from google.genai import types
+from google.genai.errors import APIError
+from pydantic import BaseModel, ValidationError
+
+from app.core.config import Settings
+from app.schemas.analysis import Classification
+from app.services.prompts import CLASSIFICATION_PROMPT
+
+logger = logging.getLogger(__name__)
+
+MAX_OUTPUT_TOKENS = 8_192
+TIMEOUT_MS = 60_000
+
+
+class AIServiceError(Exception):
+    """Gemini can't be used right now. The message is shown to the user."""
+
+
+@dataclass(frozen=True)
+class AIResult:
+    classification: Classification
+    # What the AI returned for this message, before validation.
+    raw: dict[str, Any]
+
+
+class Classifier(Protocol):
+    model: str
+
+    def classify(self, messages: list[str]) -> list[AIResult | None]:
+        """One result per message, in order. None where the AI gave no valid answer."""
+        ...
+
+
+class _Item(Classification):
+    id: int
+
+
+class _Response(BaseModel):
+    results: list[_Item]
+
+
+class GeminiClassifier:
+    def __init__(self, settings: Settings) -> None:
+        self.model = settings.gemini_model
+        self._seconds_between_calls = 60 / settings.gemini_requests_per_minute
+        self._next_call = 0.0
+        self._client = genai.Client(
+            api_key=settings.gemini_api_key.get_secret_value(),
+            http_options=types.HttpOptions(
+                timeout=TIMEOUT_MS,
+                # Waits about 2, 4 and 8 seconds after rate limits and temporary errors.
+                retry_options=types.HttpRetryOptions(attempts=4, initial_delay=2, max_delay=30),
+            ),
+        )
+
+    def classify(self, messages: list[str]) -> list[AIResult | None]:
+        prompt = json.dumps(
+            [{"id": number, "text": text} for number, text in enumerate(messages, start=1)],
+            ensure_ascii=False,
+        )
+        return parse_results(self._generate(prompt), len(messages))
+
+    def _generate(self, prompt: str) -> str | None:
+        time.sleep(max(0.0, self._next_call - time.monotonic()))
+        self._next_call = time.monotonic() + self._seconds_between_calls
+        try:
+            response = self._client.models.generate_content(
+                model=self.model,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    system_instruction=CLASSIFICATION_PROMPT,
+                    response_mime_type="application/json",
+                    response_json_schema=_Response.model_json_schema(),
+                    max_output_tokens=MAX_OUTPUT_TOKENS,
+                ),
+            )
+        except APIError as error:
+            logger.error("Gemini returned %s %s: %s", error.code, error.status, error.message)
+            raise AIServiceError(_explain(error)) from error
+        except Exception as error:
+            logger.exception("Gemini request failed")
+            raise AIServiceError(
+                "Gemini couldn't be reached. Check your internet connection."
+            ) from error
+        return response.text
+
+
+def parse_results(text: str | None, count: int) -> list[AIResult | None]:
+    """Validate each result separately, so one bad answer doesn't discard the rest."""
+    results: list[AIResult | None] = [None] * count
+    try:
+        items = json.loads(text or "")["results"]
+    except ValueError, KeyError, TypeError:
+        logger.warning("Gemini returned no readable results")
+        return results
+    if not isinstance(items, list):
+        return results
+
+    seen: set[int] = set()
+    for item in items:
+        try:
+            number = _Item.model_validate(item).id
+        except ValidationError as error:
+            logger.warning("Rejected a Gemini result: %s problem(s)", error.error_count())
+            continue
+        if not 1 <= number <= count:
+            continue
+        if number in seen:
+            # Two answers for one message: neither can be trusted.
+            results[number - 1] = None
+            continue
+        seen.add(number)
+        raw = {key: value for key, value in item.items() if key != "id"}
+        results[number - 1] = AIResult(Classification.model_validate(raw), raw)
+    return results
+
+
+def _explain(error: APIError) -> str:
+    if error.code == 429:
+        return "The Gemini usage limit was reached. Wait a while, then continue."
+    if error.code in (401, 403) or "api key" in (error.message or "").lower():
+        return "Gemini refused the API key. Check GEMINI_API_KEY in .env, then restart the backend."
+    if error.code == 404:
+        return "The Gemini model wasn't found. Check GEMINI_MODEL in .env."
+    if error.code >= 500:
+        return "Gemini is temporarily unavailable. Try again in a few minutes."
+    return f"Gemini rejected the request (error {error.code}). See the backend log for details."

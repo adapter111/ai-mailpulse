@@ -1,0 +1,42 @@
+import type { Category, Priority, RequestStatus, Sentiment } from "@/types/api";
+
+export const categoryLabels: Record<Category, string> = {
+  delivery: "Delivery",
+  refund: "Refund",
+  payment: "Payment",
+  product_question: "Product question",
+  product_complaint: "Product complaint",
+  technical_issue: "Technical issue",
+  positive_feedback: "Positive feedback",
+  other: "Other",
+};
+
+export const priorityLabels: Record<Priority, string> = {
+  critical: "Critical",
+  high: "High",
+  medium: "Medium",
+  low: "Low",
+};
+
+export const sentimentLabels: Record<Sentiment, string> = {
+  positive: "Positive",
+  neutral: "Neutral",
+  negative: "Negative",
+};
+
+export const statusLabels: Record<RequestStatus, string> = {
+  new: "New",
+  in_progress: "In progress",
+  resolved: "Resolved",
+  closed: "Closed",
+};
+
+// Dates without a time zone are imported as UTC, so showing UTC matches the CSV file.
+const sentFormat = new Intl.DateTimeFormat("en", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "UTC",
+});
+
+export const formatSentAt = (value: string | null) =>
+  value ? sentFormat.format(new Date(value)) : "Unknown";
