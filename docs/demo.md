@@ -26,7 +26,7 @@ Keep `data/sample_small.csv` for the live part. It has 10 messages and normally 
 | 6 | Set the status to **In progress** and add a note | The history at the bottom records each step |
 | 7 | Open another request and change its priority | The AI's suggestion stays visible beside the correction |
 | 8 | Open **Learning** | The correction is in the list, and the AI gets it as an example with the next analysis |
-| 9 | Go back to the **Dashboard** | Fewer requests **need a person** |
+| 9 | Go back to the **Dashboard** | The **new** figure has gone down |
 | 10 | Open **Reports**, choose `sample_requests.csv` and click **Create report** | This takes one Gemini call. Download it as PDF |
 | 11 | Open **Actions**, approve one action, then mark it as **Done** | Nothing happens without approval |
 | 12 | Open the **Log** | It shows every decision made during the demo |

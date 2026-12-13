@@ -12,11 +12,6 @@ import type { Category, DashboardSummary, Trend, TrendOverview } from "@/types/a
 const figures = [
   { key: "total_requests", label: "requests", href: "/requests?view=all" },
   { key: "new_requests", label: "new", href: "/requests" },
-  {
-    key: "needs_review",
-    label: "need a person",
-    href: "/requests?view=all&needs_review=true",
-  },
 ] as const;
 
 /** The main finding, the weekly chart and the most important figures. */

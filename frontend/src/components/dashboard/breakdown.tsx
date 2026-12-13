@@ -107,7 +107,7 @@ export function Breakdown({ data }: { data: DashboardBreakdown }) {
       {filter === "language" && withoutLanguage > 0 && (
         <p>
           {withoutLanguage.toLocaleString("en")} requests aren&apos;t in this chart because they
-          were analyzed before languages were added. Analyze them again to include them.
+          were analyzed before languages were added.
         </p>
       )}
       {data.uncategorized > 0 && (
