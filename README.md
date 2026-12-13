@@ -1,5 +1,7 @@
 # AI Business Operations Assistant
 
+[![Tests](https://github.com/adapter111/ai-business-assistant/actions/workflows/tests.yml/badge.svg)](https://github.com/adapter111/ai-business-assistant/actions/workflows/tests.yml)
+
 Turns a CSV file of customer messages into sorted requests, a dashboard and a business report. The
 AI suggests; a person decides.
 
@@ -228,9 +230,13 @@ On Windows, use `.venv\Scripts\activate` instead of the `source` line.
 The tests never call Gemini. They need PostgreSQL running and use a separate database, `business_assistant_test`, so they
 don't touch application data.
 
+GitHub Actions runs the tests, the style checks and a full build on Linux and Windows after every
+upload to `main`. The steps are in `.github/workflows/tests.yml`.
+
 ## Structure
 
 ```text
+.github/          automatic tests
 backend/
   app/api/        HTTP endpoints
   app/core/       settings and database connection

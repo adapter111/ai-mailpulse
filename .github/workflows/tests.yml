@@ -1,0 +1,108 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer upload replaces a run that is still going.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# No Gemini key is needed or used: the tests never call Gemini.
+jobs:
+  backend:
+    name: Backend (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+        working-directory: backend
+    env:
+      CREATE_ROLE: CREATE ROLE assistant LOGIN CREATEDB PASSWORD 'assistant'
+      CREATE_DATABASE: CREATE DATABASE business_assistant OWNER assistant
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+
+      # PostgreSQL is already installed on GitHub's computers, but not running.
+      - name: Start PostgreSQL (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo systemctl start postgresql.service
+          cd /tmp
+          sudo -u postgres psql -d postgres -c "$CREATE_ROLE" -c "$CREATE_DATABASE"
+      - name: Start PostgreSQL (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          # The public default password of GitHub's test computers.
+          PGPASSWORD: root
+        run: |
+          $service = Get-Service "postgresql*"
+          Set-Service $service.Name -StartupType Manual
+          Start-Service $service.Name
+          & "$env:PGBIN\psql.exe" -U postgres -d postgres -c $env:CREATE_ROLE -c $env:CREATE_DATABASE
+
+      - name: Install packages
+        run: pip install -r requirements-dev.txt
+      - name: Check code style
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Create the tables
+        run: |
+          alembic upgrade head
+          python -m app.seed
+      - name: Run the tests
+        run: pytest
+      - name: Start the backend
+        run: |
+          uvicorn app.main:app &
+          curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-connrefused \
+            http://127.0.0.1:8000/api/health
+
+  frontend:
+    name: Frontend (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install packages
+        run: npm ci
+      - name: Check code style
+        run: npm run lint
+      - name: Check types and build
+        run: npm run build
