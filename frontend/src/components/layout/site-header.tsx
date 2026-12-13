@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils";
 
 const pages = [
   { label: "Dashboard", href: "/" },
-  { label: "Requests", href: "/requests" },
   { label: "Imports", href: "/imports" },
+  { label: "Requests", href: "/requests" },
   { label: "Reports", href: "/reports" },
   { label: "Actions", href: "/actions" },
   { label: "Learning", href: "/learning" },
