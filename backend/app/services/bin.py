@@ -59,6 +59,18 @@ def restore(session: Session, user: User, kind: BinKind, record_id: int) -> bool
     return True
 
 
+def delete_for_good(session: Session, user: User, kind: BinKind, record_id: int) -> bool:
+    """Returns False if the record isn't in the bin. Only what is in the bin can be deleted."""
+    model = _MODELS[kind]
+    if _lock(session, model, _in_bin(kind, user), record_id) is None:
+        return False
+    # The database also deletes what belongs to it, such as notes and analyses.
+    session.execute(delete(model).where(model.id == record_id))
+    _log(session, user, kind, record_id, "deleted_for_good")
+    session.commit()
+    return True
+
+
 def list_items(session: Session, user: User) -> list[BinItem]:
     """What can be restored, most recently deleted first."""
     records = [

@@ -1,3 +1,4 @@
+import { DeleteButton } from "@/components/bin/delete-button";
 import { RestoreButton } from "@/components/bin/restore-button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -46,7 +47,7 @@ export async function BinTable() {
               <TableHead>Deleted</TableHead>
               <TableHead>Can be restored until</TableHead>
               <TableHead>
-                <span className="sr-only">Restore</span>
+                <span className="sr-only">Restore or delete for good</span>
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -60,7 +61,10 @@ export async function BinTable() {
                 <TableCell className="tabular-nums">{formatCreatedAt(item.deleted_at)}</TableCell>
                 <TableCell className="tabular-nums">{formatCreatedAt(item.expires_at)}</TableCell>
                 <TableCell>
-                  <RestoreButton kind={item.kind} id={item.id} name={nameItem(item)} />
+                  <div className="flex items-center justify-end gap-2">
+                    <RestoreButton kind={item.kind} id={item.id} name={nameItem(item)} />
+                    <DeleteButton kind={item.kind} id={item.id} name={nameItem(item)} forGood />
+                  </div>
                 </TableCell>
               </TableRow>
             ))}

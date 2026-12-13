@@ -54,6 +54,8 @@ export function describeEntry(entry: AuditEntry): string {
       return "Note deleted";
     case "deleted":
       return "Moved to the bin";
+    case "deleted_for_good":
+      return "Deleted for good";
     case "restored":
       return "Restored from the bin";
     case "report_generated":

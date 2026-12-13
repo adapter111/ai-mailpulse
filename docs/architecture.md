@@ -65,7 +65,8 @@ erDiagram
 ### Deleting and the bin
 
 Deleting sets `deleted_at` on the record, and every query leaves such records out. The backend
-deletes them for good after one day, along with everything that belongs to them.
+deletes them for good after one day, or sooner if someone does it on the Bin page, along with
+everything that belongs to them.
 
 - **Deleting an import** hides its requests and reports without marking them. Restoring it brings
   back exactly what it held before.

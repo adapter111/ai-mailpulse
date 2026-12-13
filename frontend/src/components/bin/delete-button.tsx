@@ -18,20 +18,21 @@ import type { BinKind } from "@/types/api";
 
 const texts: Record<BinKind, { title: string; also?: string }> = {
   import: {
-    title: "Delete this import?",
+    title: "Delete this import",
     also: "This also removes all of its requests and reports.",
   },
-  request: { title: "Delete this request?" },
-  report: { title: "Delete this report?", also: "This also removes its suggested actions." },
-  log: { title: "Delete this log entry?" },
+  request: { title: "Delete this request" },
+  report: { title: "Delete this report", also: "This also removes its suggested actions." },
+  log: { title: "Delete this log entry" },
 };
 
-/** Asks for confirmation, then moves a record to the bin. */
+/** Asks for confirmation, then moves a record to the bin, or deletes it for good. */
 export function DeleteButton({
   kind,
   id,
   name,
   redirectTo,
+  forGood = false,
 }: {
   kind: BinKind;
   id: number;
@@ -39,6 +40,8 @@ export function DeleteButton({
   name: string;
   /** Where to go afterwards, if the current page is about the deleted record. */
   redirectTo?: "/requests" | "/reports";
+  /** For records that are already in the bin. */
+  forGood?: boolean;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -48,7 +51,7 @@ export function DeleteButton({
 
   async function confirm() {
     setBusy(true);
-    const failure = await sendToBin(kind, id, "delete");
+    const failure = await sendToBin(kind, id, forGood ? "delete-for-good" : "delete");
     setBusy(false);
     setError(failure);
     if (failure) return;
@@ -74,17 +77,20 @@ export function DeleteButton({
             <Button variant="ghost" size="icon-sm" className="relative z-10" />
           )
         }
-        aria-label={`Delete ${name}`}
+        aria-label={`Delete ${name}${forGood ? " for good" : ""}`}
       >
         <Trash2 aria-hidden />
         {redirectTo && "Delete"}
       </AlertDialogTrigger>
       <AlertDialogContent>
-        <AlertDialogTitle>{title}</AlertDialogTitle>
+        <AlertDialogTitle>{forGood ? `${title} for good?` : `${title}?`}</AlertDialogTitle>
         <AlertDialogDescription>
           <strong className="font-medium text-foreground">{name}</strong>
           <br />
-          {also} You can restore it from the bin for one day. After that, it is deleted for good.
+          {also}{" "}
+          {forGood
+            ? "This can't be undone."
+            : "You can restore it from the bin for one day. After that, it is deleted for good."}
         </AlertDialogDescription>
         {error && (
           <p role="alert" className="text-destructive">
@@ -96,7 +102,7 @@ export function DeleteButton({
             Cancel
           </AlertDialogClose>
           <Button variant="destructive" disabled={busy} onClick={confirm}>
-            Yes, delete
+            {forGood ? "Yes, delete for good" : "Yes, delete"}
           </Button>
         </div>
       </AlertDialogContent>

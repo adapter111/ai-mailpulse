@@ -33,3 +33,14 @@ def restore(kind: BinKind, record_id: RecordId, session: SessionDep, user: Curre
         raise HTTPException(
             status.HTTP_404_NOT_FOUND, "This isn't in the bin anymore. Reload the page."
         )
+
+
+@router.delete("/{kind}/{record_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_for_good(
+    kind: BinKind, record_id: RecordId, session: SessionDep, user: CurrentUser
+) -> None:
+    """Delete a record that is in the bin. This can't be undone."""
+    if not bin_service.delete_for_good(session, user, kind, record_id):
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, "This isn't in the bin anymore. Reload the page."
+        )

@@ -232,6 +232,34 @@ def test_bin_is_emptied_after_a_day(client: TestClient, session: Session, ids: d
         assert session.scalar(select(func.count()).select_from(model)) == 0
 
 
+@pytest.mark.parametrize("kind", ["import", "request", "report", "log"])
+def test_delete_for_good(client: TestClient, session: Session, ids: dict, kind: str):
+    url = f"/api/bin/{kind}/{ids[kind]}"
+    # It has to be in the bin first.
+    assert client.delete(url).status_code == 404
+    delete(client, ids, kind)
+    assert client.delete(url).status_code == 204
+    assert binned(client) == []
+    assert restore(client, ids, kind) == 404
+    assert client.delete(url).status_code == 404
+
+    left = {
+        model: session.scalar(select(func.count()).select_from(model))
+        for model in (Import, CustomerRequest, RequestNote, BusinessReport, ActionItem)
+    }
+    expected = {
+        "import": (0, 0, 0, 0, 0),
+        "request": (1, 1, 0, 1, 1),
+        "report": (1, 2, 1, 0, 0),
+        "log": (1, 2, 1, 1, 1),
+    }
+    assert tuple(left.values()) == expected[kind]
+    latest = client.get("/api/audit").json()["items"]
+    assert [entry["action"] for entry in latest] == (
+        [] if kind == "log" else ["deleted_for_good", "deleted", "note_added"]
+    )
+
+
 def test_other_users_records(client: TestClient, session: Session):
     other = User(email="other@example.com")
     session.add(other)
@@ -247,6 +275,7 @@ def test_other_users_records(client: TestClient, session: Session):
     session.commit()
     assert binned(client) == []
     assert client.post(f"/api/bin/import/{import_.id}/restore").status_code == 404
+    assert client.delete(f"/api/bin/import/{import_.id}").status_code == 404
 
 
 def test_unknown_kind(client: TestClient):
