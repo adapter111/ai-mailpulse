@@ -86,7 +86,8 @@ def test_list_is_newest_first_with_undated_last(client: TestClient, requests):
         ({"priority": "critical"}, ["T-2"]),
         ({"status": "resolved"}, ["T-2"]),
         ({"sentiment": "positive"}, ["T-3"]),
-        ({"needs_review": True}, ["T-2"]),
+        # Flagged, but already resolved.
+        ({"needs_review": True}, []),
         ({"search": "WHERE is"}, ["T-1"]),
         ({"search": "t-4"}, ["T-4"]),
         ({"search": "happy"}, ["T-3"]),
@@ -135,11 +136,11 @@ def test_unknown_and_other_users_requests(client: TestClient, requests):
 def test_status_change_is_logged_once(client: TestClient, session: Session, requests):
     url = f"/api/requests/{requests['T-1'].id}"
     for _ in range(2):
-        assert client.patch(url, json={"status": "resolved"}).json()["status"] == "resolved"
+        assert client.patch(url, json={"status": "in_progress"}).json()["status"] == "in_progress"
     (entry,) = session.scalars(select(AuditLog)).all()
     assert (entry.entity_type, entry.entity_id) == ("request", requests["T-1"].id)
-    assert (entry.old_value, entry.new_value) == ({"status": "new"}, {"status": "resolved"})
-    assert client.get("/api/dashboard/summary").json()["open_requests"] == 2
+    assert (entry.old_value, entry.new_value) == ({"status": "new"}, {"status": "in_progress"})
+    assert client.get("/api/dashboard/summary").json()["open_requests"] == 3
     assert client.patch(url, json={"status": "nope"}).status_code == 422
 
 
@@ -194,18 +195,51 @@ def test_views(client: TestClient, requests):
     # T-2 is resolved already.
     client.patch(f"/api/requests/{requests['T-3'].id}", json={"status": "closed"})
     client.patch(f"/api/requests/{requests['T-1'].id}", json={"status": "in_progress"})
-    assert ids(client, view="open") == ["T-1", "T-4"]
+    assert ids(client, view="new") == ["T-4"]
+    assert ids(client, view="in_progress") == ["T-1"]
     assert ids(client, view="resolved") == ["T-2", "T-3"]
-    assert ids(client, view="open", status="resolved") == []
+    assert ids(client, view="new", status="resolved") == []
 
     def counts(**params) -> list[int]:
         found = client.get("/api/requests", params=params).json()["view_counts"]
-        return [found[view] for view in ("open", "resolved", "all")]
+        return [found[view] for view in ("new", "in_progress", "resolved", "all")]
 
     # The counts don't depend on the open tab or status, only on the other filters.
-    assert counts() == counts(view="resolved") == counts(view="open", status="new") == [2, 2, 4]
-    assert counts(category="delivery") == [1, 0, 1]
+    assert counts() == counts(view="resolved") == counts(view="new", status="new") == [1, 1, 2, 4]
+    assert counts(category="delivery") == [0, 1, 0, 1]
 
     client.patch(f"/api/requests/{requests['T-2'].id}", json={"status": "new"})
-    assert counts() == [3, 1, 4]
+    assert counts() == [2, 1, 1, 4]
     assert client.get("/api/requests", params={"view": "nope"}).status_code == 422
+
+
+def test_resolving_counts_as_agreeing_with_the_ai(client: TestClient, requests: dict):
+    request_id = requests["T-1"].id
+
+    def change(**values) -> str:
+        response = client.patch(f"/api/requests/{request_id}", json=values)
+        assert response.status_code == 200
+        return response.json()["analysis"]["review_status"]
+
+    assert change(status="in_progress") == "pending"
+    assert change(status="resolved") == "accepted"
+    assert change(status="closed") == "accepted"
+    assert change(status="new") == "pending"
+    assert client.get("/api/learning").json()["overall"]["reviewed"] == 0
+
+    # A correction stays a correction.
+    assert change(priority="low") == "modified"
+    assert change(status="resolved") == "modified"
+    assert change(status="new") == "modified"
+
+
+def test_only_new_requests_need_review(client: TestClient, requests: dict):
+    request_id = requests["T-2"].id
+
+    def waiting(status: str) -> tuple[int, list[str]]:
+        client.patch(f"/api/requests/{request_id}", json={"status": status})
+        summary = client.get("/api/dashboard/summary").json()
+        return summary["needs_review"], ids(client, needs_review=True)
+
+    assert waiting("new") == (1, ["T-2"])
+    assert waiting("in_progress") == (0, [])

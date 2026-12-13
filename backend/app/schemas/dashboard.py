@@ -6,6 +6,8 @@ from app.models.enums import Category, Priority, Sentiment
 class DashboardSummary(BaseModel):
     total_requests: int
     open_requests: int
+    # With the status "new", as in the New tab.
+    new_requests: int
     needs_review: int
     total_imports: int
 

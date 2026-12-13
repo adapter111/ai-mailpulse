@@ -3,7 +3,8 @@ import type { RequestStatus, RequestView } from "@/types/api";
 
 /** The tabs on the Requests page, and which statuses each one shows. */
 export const views: Record<RequestView, { label: string; statuses: RequestStatus[] }> = {
-  open: { label: "Open", statuses: ["new", "in_progress"] },
+  new: { label: "New", statuses: ["new"] },
+  in_progress: { label: "In progress", statuses: ["in_progress"] },
   resolved: { label: "Resolved", statuses: ["resolved", "closed"] },
   all: { label: "All", statuses: ["new", "in_progress", "resolved", "closed"] },
 };
@@ -21,11 +22,11 @@ type SearchParams = Record<string, string | string[] | undefined>;
 
 /**
  * Keeps only valid filters from the page address, so a mistyped link still works. The result
- * always has a tab, which is the open requests unless the address says otherwise.
+ * always has a tab, which is the new requests unless the address says otherwise.
  */
 export function cleanFilters(params: SearchParams): URLSearchParams {
   const clean = new URLSearchParams();
-  const view = Object.hasOwn(views, String(params.view)) ? (params.view as RequestView) : "open";
+  const view = Object.hasOwn(views, String(params.view)) ? (params.view as RequestView) : "new";
   clean.set("view", view);
   const search = String(params.search ?? "").trim().slice(0, 200);
   if (search) clean.set("search", search);

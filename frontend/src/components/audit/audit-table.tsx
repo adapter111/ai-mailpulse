@@ -17,7 +17,7 @@ import { entityLabels, formatCreatedAt } from "@/lib/labels";
 import type { AuditListItem } from "@/types/api";
 
 function pageOf({ entity_type: type, entity_id: id }: AuditListItem) {
-  if (type === "action") return "/actions";
+  if (type === "action") return "/actions?status=all";
   return type === "import" ? "/imports" : `/${type}s/${id}`;
 }
 

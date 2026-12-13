@@ -13,7 +13,8 @@ export function Accuracy({ data }: { data: LearningOverview }) {
   const changes = [
     ["category changed", data.category_changes],
     ["priority changed", data.priority_changes],
-    ["rejected", data.rejected],
+    // Only results from before rejecting was removed.
+    ...(data.rejected > 0 ? [["rejected", data.rejected] as const] : []),
   ] as const;
 
   return (

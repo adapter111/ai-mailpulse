@@ -96,7 +96,7 @@ def test_rejecting_keeps_values_and_decision(client: TestClient, request_id: int
 
 
 def test_status_change_is_not_a_review(client: TestClient, request_id: int):
-    detail = change(client, request_id, status="closed")
+    detail = change(client, request_id, status="in_progress")
     assert detail["analysis"]["review_status"] == "pending"
 
 
@@ -247,7 +247,7 @@ def test_other_users_requests_are_hidden(
 
 
 def test_audit_log(client: TestClient, session: Session, request_id: int):
-    change(client, request_id, status="closed")
+    change(client, request_id, status="in_progress")
     user_id = get_current_user(session).id
     session.add_all(
         AuditLog(user_id=user_id, entity_type="report", entity_id=999, action="report_generated")

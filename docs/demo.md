@@ -23,7 +23,7 @@ Keep `data/sample_small.csv` for the live part. It has 10 messages and normally 
 | 3 | Read the headline and look at the weekly chart | Delivery requests roughly tripled. Python calculates this, not the AI |
 | 4 | Choose **Priority** in the chart below and click the **Critical** bar | Every bar opens the matching requests |
 | 5 | Choose a request about a hot battery or an electric shock. It opens beside the list | The AI explains its choice, and a person is asked to check it |
-| 6 | Click **Accept**, set the status to **In progress** and add a note | The history at the bottom records each step |
+| 6 | Set the status to **In progress** and add a note | The history at the bottom records each step |
 | 7 | Open another request and change its priority | The AI's suggestion stays visible beside the correction |
 | 8 | Open **Learning** | The correction is in the list, and the AI gets it as an example with the next analysis |
 | 9 | Go back to the **Dashboard** | Fewer requests **need a person** |

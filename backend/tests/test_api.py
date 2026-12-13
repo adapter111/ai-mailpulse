@@ -59,6 +59,7 @@ def test_summary_is_zero_on_an_empty_database(client: TestClient):
     assert client.get("/api/dashboard/summary").json() == {
         "total_requests": 0,
         "open_requests": 0,
+        "new_requests": 0,
         "needs_review": 0,
         "total_imports": 0,
     }
@@ -77,6 +78,8 @@ def test_summary_counts(client: TestClient, session: Session):
     assert client.get("/api/dashboard/summary").json() == {
         "total_requests": 4,
         "open_requests": 2,
+        # The other open one is in progress.
+        "new_requests": 1,
         "needs_review": 1,
         "total_imports": 1,
     }

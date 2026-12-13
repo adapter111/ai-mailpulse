@@ -22,7 +22,7 @@ export function RequestFilters({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const params = new URLSearchParams(current);
-  const view = (params.get("view") ?? "open") as RequestView;
+  const view = (params.get("view") ?? "new") as RequestView;
   const language = params.get("language") ?? "";
   // Keep the chosen language in the menu, even if none of the requests use it anymore.
   const languageOptions = [...new Set(language ? [...languages, language] : languages)];
@@ -72,27 +72,30 @@ export function RequestFilters({
         </Button>
       </form>
       <div id={panelId} hidden={!open} className="grid grid-cols-2 gap-3 [&[hidden]]:hidden">
-        {filterKeys.map((key) => (
-          <NativeSelect
-            key={key}
-            className="w-full"
-            aria-label={filterOptions[key].label}
-            value={params.get(key) ?? ""}
-            onChange={(event) => apply(key, event.target.value)}
-          >
-            <NativeSelectOption value="">{filterOptions[key].any}</NativeSelectOption>
-            {Object.entries(filterOptions[key].options)
-              .filter(
-                ([value]) =>
-                  key !== "status" || views[view].statuses.includes(value as RequestStatus),
-              )
-              .map(([value, label]) => (
-                <NativeSelectOption key={value} value={value}>
-                  {label}
-                </NativeSelectOption>
-              ))}
-          </NativeSelect>
-        ))}
+        {filterKeys
+          // A tab with a single status has nothing to choose from.
+          .filter((key) => key !== "status" || views[view].statuses.length > 1)
+          .map((key) => (
+            <NativeSelect
+              key={key}
+              className="w-full"
+              aria-label={filterOptions[key].label}
+              value={params.get(key) ?? ""}
+              onChange={(event) => apply(key, event.target.value)}
+            >
+              <NativeSelectOption value="">{filterOptions[key].any}</NativeSelectOption>
+              {Object.entries(filterOptions[key].options)
+                .filter(
+                  ([value]) =>
+                    key !== "status" || views[view].statuses.includes(value as RequestStatus),
+                )
+                .map(([value, label]) => (
+                  <NativeSelectOption key={value} value={value}>
+                    {label}
+                  </NativeSelectOption>
+                ))}
+            </NativeSelect>
+          ))}
         {(languages.length > 1 || language) && (
           <NativeSelect
             className="w-full"

@@ -4,17 +4,18 @@ from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.orm import Session
 
 from app.models import CustomerRequest, Import, User
-from app.models.enums import Category, Priority, Sentiment
+from app.models.enums import Category, Priority, RequestStatus, Sentiment
 from app.schemas.dashboard import DashboardBreakdown, DashboardSummary, Share
 from app.services.requests import LatestAnalysis, is_open, needs_review, with_latest_analysis
 
 
 def get_summary(session: Session, user: User) -> DashboardSummary:
-    total, open_, review = session.execute(
+    total, open_, new, review = session.execute(
         with_latest_analysis(
             select(
                 func.count(),
                 func.count().filter(is_open),
+                func.count().filter(CustomerRequest.status == RequestStatus.NEW),
                 func.count().filter(needs_review),
             ),
             user,
@@ -26,7 +27,11 @@ def get_summary(session: Session, user: User) -> DashboardSummary:
         .where(Import.user_id == user.id, Import.deleted_at.is_(None))
     )
     return DashboardSummary(
-        total_requests=total, open_requests=open_, needs_review=review, total_imports=imports
+        total_requests=total,
+        open_requests=open_,
+        new_requests=new,
+        needs_review=review,
+        total_imports=imports,
     )
 
 

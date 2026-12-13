@@ -13,10 +13,11 @@ import type { RequestView } from "@/types/api";
 
 export const metadata: Metadata = { title: "Requests" };
 
-const titles: Record<RequestView, (count: string) => string> = {
-  open: (count) => `${count} open`,
-  resolved: (count) => `${count} resolved`,
-  all: (count) => count,
+const titles: Record<RequestView, (count: string, noun: string) => string> = {
+  new: (count, noun) => `${count} new ${noun}`,
+  in_progress: (count, noun) => `${count} ${noun} in progress`,
+  resolved: (count, noun) => `${count} resolved ${noun}`,
+  all: (count, noun) => `${count} ${noun}`,
 };
 
 async function Results({ searchParams }: Pick<PageProps<"/requests">, "searchParams">) {
@@ -46,10 +47,13 @@ async function Results({ searchParams }: Pick<PageProps<"/requests">, "searchPar
   return (
     <>
       <PageHeader
-        title={`${titles[view](data.total.toLocaleString("en"))} ${data.total === 1 ? "request" : "requests"}`}
+        title={titles[view](
+          data.total.toLocaleString("en"),
+          data.total === 1 ? "request" : "requests",
+        )}
       >
         <TabLinks
-          label="Open or resolved requests"
+          label="Requests by status"
           tabs={(Object.keys(views) as RequestView[]).map((key) => {
             // Other filters stay, except for the status.
             const query = new URLSearchParams(filters);

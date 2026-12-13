@@ -42,8 +42,18 @@ LatestAnalysis = aliased(
 
 is_open = CustomerRequest.status.in_(OPEN_STATUSES)
 
+# Which requests each tab shows. The All tab shows every one.
+_VIEW_CONDITIONS = {
+    RequestView.NEW: CustomerRequest.status == RequestStatus.NEW,
+    RequestView.IN_PROGRESS: CustomerRequest.status == RequestStatus.IN_PROGRESS,
+    RequestView.RESOLVED: not_(is_open),
+}
+
+# Moving a request on from "new" shows that someone has looked at it.
 needs_review = and_(
-    LatestAnalysis.requires_human_review, LatestAnalysis.review_status == ReviewStatus.PENDING
+    LatestAnalysis.requires_human_review,
+    LatestAnalysis.review_status == ReviewStatus.PENDING,
+    CustomerRequest.status == RequestStatus.NEW,
 )
 
 
@@ -68,8 +78,9 @@ def list_requests(session: Session, user: User, filters: RequestFilters, page: i
     pages = max(1, ceil(total / PAGE_SIZE))
     page = min(page, pages)
     everywhere = filters.model_copy(update={"view": RequestView.ALL, "status": None})
-    all_, open_ = session.execute(
-        with_latest_analysis(select(func.count(), func.count().filter(is_open)), user).where(
+    tab_counts = [func.count().filter(condition) for condition in _VIEW_CONDITIONS.values()]
+    all_, *counts = session.execute(
+        with_latest_analysis(select(func.count(), *tab_counts), user).where(
             *_conditions(everywhere)
         )
     ).one()
@@ -100,11 +111,7 @@ def list_requests(session: Session, user: User, filters: RequestFilters, page: i
             for request, analysis, review in rows
         ],
         total=total,
-        view_counts={
-            RequestView.OPEN: open_,
-            RequestView.RESOLVED: all_ - open_,
-            RequestView.ALL: all_,
-        },
+        view_counts=dict(zip(_VIEW_CONDITIONS, counts, strict=True)) | {RequestView.ALL: all_},
         page=page,
         pages=pages,
     )
@@ -169,6 +176,7 @@ def update_request(
     request = lock_request(session, user, request_id)
     if request is None:
         return None
+    was_open = request.status in OPEN_STATUSES
     changed = _set_values(session, user, request, changes.model_dump(exclude_none=True))
     analysis = _get_latest_analysis(session, request_id)
     # Choosing a category or priority yourself is also a review of the AI's choice.
@@ -181,8 +189,29 @@ def update_request(
         _set_review(
             session, user, analysis, ReviewStatus.ACCEPTED if matches else ReviewStatus.MODIFIED
         )
+    if analysis and was_open != (request.status in OPEN_STATUSES):
+        _review_by_resolving(session, user, request, analysis)
     session.commit()
     return get_request(session, user, request_id)
+
+
+def _review_by_resolving(
+    session: Session, user: User, request: CustomerRequest, analysis: AIAnalysis
+) -> None:
+    """Resolving a request with the AI's category and priority counts as agreeing with them.
+    Reopening it takes that back."""
+    # A failed analysis has no category to agree with.
+    if analysis.category is None or (request.category, request.priority) != (
+        analysis.category,
+        analysis.priority,
+    ):
+        return
+    resolved = request.status not in OPEN_STATUSES
+    before, after = ReviewStatus.PENDING, ReviewStatus.ACCEPTED
+    if not resolved:
+        before, after = after, before
+    if analysis.review_status == before:
+        _set_review(session, user, analysis, after)
 
 
 def review_analysis(
@@ -344,7 +373,7 @@ def _conditions(filters: RequestFilters) -> list:
         if value is not None:
             conditions.append(column == value)
     if filters.view != RequestView.ALL:
-        conditions.append(is_open if filters.view == RequestView.OPEN else not_(is_open))
+        conditions.append(_VIEW_CONDITIONS[filters.view])
     if filters.needs_review:
         conditions.append(needs_review)
     return conditions

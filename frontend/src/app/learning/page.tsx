@@ -33,7 +33,7 @@ async function Learning() {
       />
       {reviewed === 0 ? (
         <p className="panel gutter py-10">
-          Nothing to measure yet. Accept, correct or reject some AI results on the Requests page.
+          Nothing to measure yet. Correct or resolve some analyzed requests.
         </p>
       ) : (
         <Accuracy data={data} />

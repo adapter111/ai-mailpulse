@@ -2,14 +2,12 @@ import { DeleteButton } from "@/components/bin/delete-button";
 import { PriorityBadge, ReviewBadge } from "@/components/requests/badges";
 import { Note } from "@/components/requests/note";
 import { NoteForm } from "@/components/requests/note-form";
-import { ReviewControls } from "@/components/requests/review-controls";
 import { ValueSelect } from "@/components/requests/value-select";
 import {
   Card,
   CardAction,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -105,14 +103,16 @@ export function RequestDetails({
               By {analysis.model_name}, {formatCreatedAt(analysis.created_at)}
               {analysis.example_count > 0 &&
                 `, with ${analysis.example_count} of your corrections as ${analysis.example_count === 1 ? "an example" : "examples"}`}
-              . Accept it, or choose another category or priority above.
+              . If it is wrong, choose another category or priority above.
             </CardDescription>
           )}
-          {analysis?.requires_human_review && analysis.review_status === "pending" && (
-            <CardAction>
-              <ReviewBadge />
-            </CardAction>
-          )}
+          {analysis?.requires_human_review &&
+            analysis.review_status === "pending" &&
+            request.status === "new" && (
+              <CardAction>
+                <ReviewBadge />
+              </CardAction>
+            )}
         </CardHeader>
         <CardContent>
           {analysis ? (
@@ -120,8 +120,8 @@ export function RequestDetails({
           ) : (
             <p>
               {request.analysis_status === "failed"
-                ? "The AI gave no valid answer for this message. You can try again."
-                : "Not analyzed yet."}
+                ? "The AI gave no valid answer for this message. Analyze on the dashboard tries again."
+                : "Not analyzed yet. Use Analyze on the dashboard."}
             </p>
           )}
           {earlier.length > 0 && (
@@ -143,9 +143,6 @@ export function RequestDetails({
             </details>
           )}
         </CardContent>
-        <CardFooter>
-          <ReviewControls id={request.id} analysis={analysis} />
-        </CardFooter>
       </Card>
 
       <Card className="rounded-none bg-transparent">

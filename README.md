@@ -14,8 +14,8 @@ AI suggests; a person decides.
    suggested next step.
    Messages can be in any language: the app shows which one, and an English translation.
 3. **Explore:** the dashboard opens with the biggest change. Requests can be searched and filtered,
-   with open and resolved ones in separate tabs, and open beside the list.
-4. **Review:** accept, correct or reject each AI result, change the status and add notes.
+   with new, in progress and resolved ones in separate tabs, and open beside the list.
+4. **Review:** correct the AI's category or priority, change the status and add notes.
 5. **Learn:** your corrections go along as examples with new analyses. The Learning page shows how often
    people agree with the AI, and lets you choose which corrections it gets.
 6. **Report:** creates a summary with problems, risks and recommendations, as PDF or Markdown.

@@ -12,7 +12,7 @@ flowchart TD
     Classify --> Validate["Validate each result"]
     Validate -->|valid| Analyses[("ai_analyses")]
     Validate -->|invalid| Retry["Ask once more on its own, then mark as failed"]
-    Analyses --> Review["Person accepts, corrects or rejects"]
+    Analyses --> Review["Person corrects or resolves"]
     Analyses --> Stats["Python: totals, shares and trends"]
     Stats --> Dashboard
     Stats --> Report["Gemini: write the report text"]
@@ -99,6 +99,8 @@ answers. The 10 newest corrections go along with every classification call.
 - Each result stores how many examples it got. The Learning page uses this to compare results with and
   without examples. This isn't a controlled test: the two groups contain different messages, and only
   reviewed results count.
+- Resolving or closing a request without changing its category or priority counts as agreeing with
+  the AI. Reopening it takes that back.
 
 **Long runs.** An analysis runs in the background and saves after every batch. Stopping it, or
 reaching the API limit, loses nothing that was finished.
@@ -112,7 +114,7 @@ large to be ordinary variation: the difference must be at least twice the square
 counts added together. Going from 1 to 3 requests isn't a trend; going from 19 to 61 is.
 
 **Review.** The backend flags every critical or low-confidence result for a person, even if the AI
-says that isn't needed.
+says that isn't needed. The flag shows while the request is still new.
 
 ## When something goes wrong
 

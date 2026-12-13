@@ -1,6 +1,7 @@
 export type DashboardSummary = {
   total_requests: number;
   open_requests: number;
+  new_requests: number;
   needs_review: number;
   total_imports: number;
 };
@@ -98,7 +99,7 @@ export type RequestListItem = {
 };
 
 /** The tabs on the Requests page. */
-export type RequestView = "open" | "resolved" | "all";
+export type RequestView = "new" | "in_progress" | "resolved" | "all";
 
 export type RequestPage = {
   items: RequestListItem[];

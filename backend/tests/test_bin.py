@@ -316,11 +316,12 @@ def test_change_many(client: TestClient, session: Session, ids: dict):
 def test_select_all_follows_the_filters(client: TestClient, ids: dict):
     first, second = client.get("/api/requests/ids").json()
     client.patch(f"/api/requests/{first}", json={"status": "resolved"})
-    assert client.get("/api/requests/ids?view=open").json() == [second]
+    assert client.get("/api/requests/ids?view=new").json() == [second]
     assert client.get("/api/requests/ids?view=resolved").json() == [first]
     assert client.get("/api/requests/ids?search=nothing").json() == []
     delete(client, ids, "report")
-    assert len(client.get("/api/audit/ids").json()) == 3
+    # Deleting, the status change and agreeing with the AI by resolving, and the report.
+    assert len(client.get("/api/audit/ids").json()) == 4
     assert len(client.get("/api/audit/ids?type=report").json()) == 1
 
 

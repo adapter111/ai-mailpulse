@@ -11,12 +11,13 @@ import type { ApprovalStatus } from "@/types/api";
 
 export const metadata: Metadata = { title: "Actions" };
 
-const tabs: [string, string][] = [["all", "All"], ...Object.entries(approvalLabels)];
+// Waiting comes first, because those are the actions that need a decision.
+const tabs: [string, string][] = [...Object.entries(approvalLabels), ["all", "All"]];
 
 async function Actions({ searchParams }: Pick<PageProps<"/actions">, "searchParams">) {
   const { status } = await searchParams;
   const current =
-    typeof status === "string" && Object.hasOwn(approvalLabels, status) ? status : "all";
+    tabs.map(([value]) => value).find((value) => value === status) ?? "pending";
   const actions = await getActions(current === "all" ? null : (current as ApprovalStatus));
 
   return (
@@ -25,7 +26,7 @@ async function Actions({ searchParams }: Pick<PageProps<"/actions">, "searchPara
         <TabLinks
           label="Filter actions"
           tabs={tabs.map(([value, label]) => ({
-            href: value === "all" ? "/actions" : `/actions?status=${value}`,
+            href: value === "pending" ? "/actions" : `/actions?status=${value}`,
             label,
             current: value === current,
           }))}
@@ -40,7 +41,9 @@ async function Actions({ searchParams }: Pick<PageProps<"/actions">, "searchPara
         <p className="panel gutter py-10">
           {current === "all"
             ? "No actions yet. They are suggested when you create a report."
-            : "No actions here."}
+            : current === "pending"
+              ? "Nothing is waiting for a decision. New actions are suggested when you create a report."
+              : "No actions here."}
         </p>
       ) : (
         <ul className="flex flex-col gap-4">

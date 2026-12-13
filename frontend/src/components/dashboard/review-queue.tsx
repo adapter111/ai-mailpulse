@@ -26,7 +26,7 @@ export async function ReviewQueue() {
         Waiting for your review
       </h2>
       {data.total === 0 ? (
-        <p className="gutter">Nothing to review. The AI was sure about every request.</p>
+        <p className="gutter">Nothing is waiting for your review.</p>
       ) : (
         <>
           <ul className="flex flex-col px-2 md:px-3">

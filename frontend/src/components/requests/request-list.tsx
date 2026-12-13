@@ -13,7 +13,8 @@ import { cn } from "@/lib/utils";
 import type { RequestListItem, RequestPage, RequestView } from "@/types/api";
 
 const emptyTexts: Record<RequestView, string> = {
-  open: "No open requests. Everything is resolved.",
+  new: "No new requests.",
+  in_progress: "Nothing in progress. Set a request's status to In progress to see it here.",
   resolved: "Nothing here yet. Requests move here when their status is Resolved or Closed.",
   all: "",
 };

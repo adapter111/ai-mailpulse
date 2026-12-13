@@ -17,9 +17,10 @@ from app.schemas.audit import AuditEntry
 
 
 class RequestView(StrEnum):
-    """The tabs on the Requests page."""
+    """The tabs on the Requests page. Resolved also holds closed requests."""
 
-    OPEN = "open"
+    NEW = "new"
+    IN_PROGRESS = "in_progress"
     RESOLVED = "resolved"
     ALL = "all"
 

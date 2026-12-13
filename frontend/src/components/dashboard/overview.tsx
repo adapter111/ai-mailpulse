@@ -11,7 +11,7 @@ import type { Category, DashboardSummary, Trend, TrendOverview } from "@/types/a
 
 const figures = [
   { key: "total_requests", label: "requests", href: "/requests?view=all" },
-  { key: "open_requests", label: "still open", href: "/requests" },
+  { key: "new_requests", label: "new", href: "/requests" },
   {
     key: "needs_review",
     label: "need a person",
