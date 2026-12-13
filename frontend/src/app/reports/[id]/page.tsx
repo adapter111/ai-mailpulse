@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { BackLink } from "@/components/layout/back-link";
 import { ReportView } from "@/components/reports/report-view";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getReport } from "@/lib/api";
 
-export const metadata: Metadata = { title: "Report · AI Business Operations Assistant" };
+export const metadata: Metadata = { title: "Report" };
 
 async function Report({ params }: Pick<PageProps<"/reports/[id]">, "params">) {
   const report = await getReport((await params).id);
   if (report === "missing") notFound();
   if (!report) {
     return (
-      <p role="alert" className="text-sm text-muted-foreground">
+      <p role="alert" className="panel gutter py-10">
         This report couldn&apos;t be loaded. Check that the backend is running, then reload this
         page.
       </p>
@@ -25,16 +25,11 @@ async function Report({ params }: Pick<PageProps<"/reports/[id]">, "params">) {
 
 export default function ReportPage({ params }: PageProps<"/reports/[id]">) {
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6">
-      <Link
-        href="/reports"
-        className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-      >
-        ← All reports
-      </Link>
-      <Suspense fallback={<Skeleton className="h-96 rounded-xl" aria-hidden />}>
+    <>
+      <BackLink href="/reports">All reports</BackLink>
+      <Suspense fallback={<Skeleton className="h-96" aria-hidden />}>
         <Report params={params} />
       </Suspense>
-    </div>
+    </>
   );
 }

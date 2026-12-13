@@ -49,8 +49,8 @@ export function ValueSelect({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-      <label htmlFor={selectId} className="text-muted-foreground">
+    <div className="flex flex-col gap-1">
+      <label htmlFor={selectId} className="text-sm text-muted-foreground">
         {label}
       </label>
       <NativeSelect
@@ -70,10 +70,7 @@ export function ValueSelect({
           </NativeSelectOption>
         ))}
       </NativeSelect>
-      <span
-        role="status"
-        className={message?.failed ? "text-destructive" : "text-muted-foreground"}
-      >
+      <span role="status" className="min-h-5 text-sm">
         {message?.text}
       </span>
     </div>

@@ -52,9 +52,9 @@ export function ImportPreviewCard({ preview, busy, onMappingChange, onImport, on
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="flex flex-col gap-6">
+      <CardContent className="flex flex-col gap-10">
         <section aria-labelledby="mapping-title">
-          <h2 id="mapping-title" className="mb-3 font-medium">
+          <h2 id="mapping-title" className="mb-4 text-lg font-medium">
             Match the columns
           </h2>
           <div className="grid gap-4 sm:grid-cols-3">
@@ -81,7 +81,7 @@ export function ImportPreviewCard({ preview, busy, onMappingChange, onImport, on
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>
-                <span id={`${key}-hint`} className="text-xs text-muted-foreground">
+                <span id={`${key}-hint`} className="text-sm">
                   {hint}
                 </span>
               </div>
@@ -90,21 +90,21 @@ export function ImportPreviewCard({ preview, busy, onMappingChange, onImport, on
         </section>
 
         <section aria-labelledby="check-title" aria-live="polite">
-          <h2 id="check-title" className="mb-3 font-medium">
+          <h2 id="check-title" className="mb-4 text-lg font-medium">
             Check the result
           </h2>
-          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-6 sm:grid-cols-4">
             {counts.map(({ key, label }) => (
-              <div key={key} className="flex flex-col-reverse rounded-lg border px-3 py-2">
-                <dt className="text-xs text-muted-foreground">{label}</dt>
-                <dd className="text-xl font-semibold tabular-nums">{check ? check[key] : "–"}</dd>
+              <div key={key} className="flex flex-col-reverse">
+                <dt className="text-sm">{label}</dt>
+                <dd className="font-heading text-4xl tracking-tight">{check ? check[key] : "–"}</dd>
               </div>
             ))}
           </dl>
           {check && check.issues.length > 0 && (
             <details className="mt-3 text-sm">
               <summary className="cursor-pointer">Show problems</summary>
-              <ul className="mt-2 flex flex-col gap-1 text-muted-foreground">
+              <ul className="mt-2 flex flex-col gap-1">
                 {check.issues.map((issue, index) => (
                   <li key={index}>
                     <span className="tabular-nums">Line {issue.line}:</span> {issue.reason}
@@ -119,7 +119,7 @@ export function ImportPreviewCard({ preview, busy, onMappingChange, onImport, on
         </section>
 
         <section aria-labelledby="sample-title">
-          <h2 id="sample-title" className="mb-3 font-medium">
+          <h2 id="sample-title" className="mb-4 text-lg font-medium">
             First rows
           </h2>
           <Table>
@@ -129,7 +129,7 @@ export function ImportPreviewCard({ preview, busy, onMappingChange, onImport, on
                   <TableHead key={column} className="h-auto py-2 align-top">
                     {column}
                     {preview.missing_values[column] > 0 && (
-                      <span className="block text-xs font-normal text-muted-foreground">
+                      <span className="block text-xs font-normal">
                         {preview.missing_values[column]} empty
                       </span>
                     )}

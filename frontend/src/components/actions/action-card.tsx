@@ -2,7 +2,14 @@ import Link from "next/link";
 
 import { ApprovalButtons } from "@/components/actions/approval-buttons";
 import { PriorityBadge } from "@/components/requests/badges";
-import { Card, CardAction, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { categoryLabels } from "@/lib/labels";
 import type { ActionItem } from "@/types/api";
 
@@ -17,17 +24,17 @@ export function ActionCard({ action }: { action: ActionItem }) {
           <PriorityBadge priority={action.priority} />
         </CardAction>
       </CardHeader>
-      <CardContent className="flex flex-col gap-3">
+      <CardContent className="flex max-w-3xl flex-col gap-3">
         <p>{action.description}</p>
         <p>
           <span className="font-medium">Next step:</span> {action.suggested_next_step}
         </p>
         {category && (
-          <p className="text-muted-foreground">
+          <p>
             Based on{" "}
             <Link
               href={`/requests?view=all&category=${category}`}
-              className="underline underline-offset-4 hover:text-foreground"
+              className="underline underline-offset-4"
             >
               {categoryLabels[category]}
             </Link>

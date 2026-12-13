@@ -1,25 +1,15 @@
-import { Flag, TriangleAlert } from "lucide-react";
-
 import { Badge } from "@/components/ui/badge";
 import { priorityLabels } from "@/lib/labels";
 import type { Priority } from "@/types/api";
 
-export function PriorityBadge({ priority }: { priority: Priority | null }) {
-  if (!priority) return <span className="text-muted-foreground">–</span>;
-  const urgent = priority === "critical";
-  return (
-    <Badge variant={urgent ? "destructive" : priority === "high" ? "secondary" : "outline"}>
-      {urgent && <TriangleAlert aria-hidden />}
-      {priorityLabels[priority]}
-    </Badge>
-  );
+/** Urgent priorities stand out with the brand color. */
+export function PriorityBadge({ priority }: { priority: Priority }) {
+  const label = priorityLabels[priority];
+  if (priority === "critical") return <Badge>{label}</Badge>;
+  if (priority === "high") return <Badge variant="outline">{label}</Badge>;
+  return <span>{label}</span>;
 }
 
 export function ReviewBadge() {
-  return (
-    <Badge variant="outline">
-      <Flag aria-hidden />
-      Needs review
-    </Badge>
-  );
+  return <Badge variant="outline">Needs review</Badge>;
 }

@@ -17,7 +17,7 @@ export async function ReportList() {
 
   if (!reports) {
     return (
-      <p role="alert" className="text-sm text-muted-foreground">
+      <p role="alert" className="panel gutter py-10">
         The reports couldn&apos;t be loaded. Check that the backend is running, then reload this
         page.
       </p>
@@ -26,7 +26,7 @@ export async function ReportList() {
 
   if (reports.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed px-6 py-12 text-center text-sm text-muted-foreground">
+      <p className="panel gutter py-10">
         No reports yet. Import and analyze some requests, then create a report.
       </p>
     );
@@ -36,11 +36,14 @@ export async function ReportList() {
     <ul className="flex flex-col gap-4">
       {reports.map((report) => (
         <li key={report.id}>
-          <Card className="relative has-[a:hover]:bg-muted/50">
+          <Card className="relative transition-colors has-[a:hover]:bg-muted">
             <CardHeader>
               <CardTitle className="break-words">
                 {/* The link covers the whole card. */}
-                <Link href={`/reports/${report.id}`} className="after:absolute after:inset-0">
+                <Link
+                  href={`/reports/${report.id}`}
+                  className="outline-none after:absolute after:inset-0 after:rounded-3xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
+                >
                   {report.title}
                 </Link>
               </CardTitle>
@@ -53,7 +56,7 @@ export async function ReportList() {
                 />
               </CardAction>
             </CardHeader>
-            <CardContent className="line-clamp-3">{report.executive_summary}</CardContent>
+            <CardContent className="line-clamp-3 max-w-4xl">{report.executive_summary}</CardContent>
           </Card>
         </li>
       ))}

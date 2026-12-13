@@ -31,7 +31,7 @@ export function DeleteButton({
   /** What is deleted, so people can check they chose the right one. */
   name: string;
   /** Where to go afterwards, if the current page is about the deleted record. */
-  redirectTo?: "/requests" | "/reports";
+  redirectTo?: string;
   /** For records that are already in the bin. */
   forGood?: boolean;
 }) {

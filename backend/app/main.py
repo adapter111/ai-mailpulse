@@ -15,5 +15,5 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     task.cancel()
 
 
-app = FastAPI(title="AI Business Operations Assistant API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Ops Assistant API", version="0.1.0", lifespan=lifespan)
 app.include_router(router)

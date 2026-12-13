@@ -26,8 +26,8 @@ import type { Analysis, RequestDetail } from "@/types/api";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-1">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
+    <div className="grid gap-x-4 sm:grid-cols-[9rem_1fr]">
+      <dt className="text-muted-foreground">{label}</dt>
       <dd className="break-words">{children}</dd>
     </div>
   );
@@ -35,7 +35,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 function AnalysisFields({ analysis }: { analysis: Analysis }) {
   return (
-    <dl className="grid grid-cols-2 gap-5 sm:grid-cols-4">
+    <dl className="flex max-w-3xl flex-col gap-3">
       <Field label="Category">{categoryLabels[analysis.category]}</Field>
       <Field label="Priority">
         <PriorityBadge priority={analysis.priority} />
@@ -44,58 +44,60 @@ function AnalysisFields({ analysis }: { analysis: Analysis }) {
       <Field label="Confidence">
         <span className="capitalize">{analysis.confidence_level}</span>
       </Field>
-      <div className="col-span-full flex flex-col gap-5">
-        <Field label="Summary">{analysis.summary}</Field>
-        <Field label="Suggested action">{analysis.suggested_action}</Field>
-        <Field label="Why">{analysis.reasoning}</Field>
-      </div>
+      <Field label="Next step">{analysis.suggested_action}</Field>
+      <Field label="Why">{analysis.reasoning}</Field>
     </dl>
   );
 }
 
-export function RequestDetails({ request }: { request: RequestDetail }) {
+/** Everything about one request. Shown on its own page, and beside the list of requests. */
+export function RequestDetails({
+  request,
+  heading: Heading = "h1",
+  afterDelete = "/requests",
+}: {
+  request: RequestDetail;
+  heading?: "h1" | "h2";
+  /** Where to go when the request was deleted. */
+  afterDelete?: string;
+}) {
   const { analysis, earlier_analyses: earlier, notes, history } = request;
   const name = request.external_id ?? `Request ${request.id}`;
 
   return (
-    <>
-      <header className="flex flex-col gap-3">
-        <div className="flex items-start justify-between gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight break-all">{name}</h1>
-          <DeleteButton kind="request" id={request.id} name={name} redirectTo="/requests" />
+    <article className="panel divide-y motion-safe:animate-in motion-safe:fade-in">
+      <header className="gutter flex flex-col gap-5 py-7">
+        <div className="flex items-center justify-between gap-3">
+          <span className="break-all text-muted-foreground">{name}</span>
+          <DeleteButton kind="request" id={request.id} name={name} redirectTo={afterDelete} />
         </div>
-        <div className="flex flex-wrap gap-x-6 gap-y-2">
+        <Heading className="max-w-3xl font-heading text-3xl leading-tight tracking-tight text-pretty break-words">
+          {analysis?.summary ?? "Not analyzed yet"}
+        </Heading>
+        <blockquote
+          lang={analysis?.language ?? undefined}
+          className="max-w-3xl text-lg break-words whitespace-pre-wrap"
+        >
+          {request.customer_message}
+        </blockquote>
+        {analysis?.translation && (
+          <div className="flex max-w-3xl flex-col gap-1">
+            <h3 className="text-sm">English translation by the AI</h3>
+            <p className="text-lg break-words whitespace-pre-wrap">{analysis.translation}</p>
+          </div>
+        )}
+        <p className="text-sm text-muted-foreground">
+          Sent: {formatSentAt(request.submitted_at)}. Imported from {request.filename}.
+          {analysis?.language && ` Language: ${languageLabel(analysis.language)}.`}
+        </p>
+        <div className="flex flex-wrap gap-x-6 gap-y-4">
           <ValueSelect id={request.id} field="status" value={request.status} />
           <ValueSelect id={request.id} field="category" value={request.category} />
           <ValueSelect id={request.id} field="priority" value={request.priority} />
         </div>
       </header>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Customer message</CardTitle>
-          <CardDescription>
-            Sent: {formatSentAt(request.submitted_at)}. Imported from {request.filename}.
-            {analysis?.language && ` Language: ${languageLabel(analysis.language)}.`}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <p
-            lang={analysis?.language ?? undefined}
-            className="text-base break-words whitespace-pre-wrap"
-          >
-            {request.customer_message}
-          </p>
-          {analysis?.translation && (
-            <div className="flex flex-col gap-1 border-t pt-4">
-              <h2 className="text-xs text-muted-foreground">English translation by the AI</h2>
-              <p className="text-base break-words whitespace-pre-wrap">{analysis.translation}</p>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
+      <Card className="rounded-none bg-transparent">
         <CardHeader>
           <CardTitle>AI suggestion</CardTitle>
           {analysis && (
@@ -114,19 +116,21 @@ export function RequestDetails({ request }: { request: RequestDetail }) {
           {analysis ? (
             <AnalysisFields analysis={analysis} />
           ) : (
-            <p className="text-muted-foreground">
+            <p>
               {request.analysis_status === "failed"
                 ? "The AI gave no valid answer for this message. You can try again."
                 : "Not analyzed yet."}
             </p>
           )}
           {earlier.length > 0 && (
-            <details className="mt-5 border-t pt-4">
-              <summary className="cursor-pointer">Earlier results ({earlier.length})</summary>
+            <details className="mt-6">
+              <summary className="cursor-pointer underline underline-offset-4">
+                Earlier results ({earlier.length})
+              </summary>
               <ul className="mt-4 flex flex-col gap-6">
                 {earlier.map((item) => (
-                  <li key={item.id} className="flex flex-col gap-3 border-l-2 pl-4">
-                    <p className="text-muted-foreground">
+                  <li key={item.id} className="flex flex-col gap-3 border-l pl-5">
+                    <p>
                       {item.model_name}, {formatCreatedAt(item.created_at)}.{" "}
                       {reviewLabels[item.review_status]}.
                     </p>
@@ -142,7 +146,7 @@ export function RequestDetails({ request }: { request: RequestDetail }) {
         </CardFooter>
       </Card>
 
-      <Card>
+      <Card className="rounded-none bg-transparent">
         <CardHeader>
           <CardTitle>Notes</CardTitle>
           <CardDescription>Only for your team. Notes aren&apos;t sent to the AI.</CardDescription>
@@ -161,7 +165,7 @@ export function RequestDetails({ request }: { request: RequestDetail }) {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="rounded-none bg-transparent">
         <CardHeader>
           <CardTitle>History</CardTitle>
         </CardHeader>
@@ -170,7 +174,7 @@ export function RequestDetails({ request }: { request: RequestDetail }) {
             <ol className="flex flex-col gap-2">
               {history.map((entry) => (
                 <li key={entry.id} className="flex flex-col sm:flex-row sm:gap-4">
-                  <span className="w-44 shrink-0 text-muted-foreground tabular-nums">
+                  <span className="w-44 shrink-0 text-sm leading-6 text-muted-foreground">
                     {formatCreatedAt(entry.created_at)}
                   </span>
                   {describeEntry(entry)}
@@ -178,10 +182,10 @@ export function RequestDetails({ request }: { request: RequestDetail }) {
               ))}
             </ol>
           ) : (
-            <p className="text-muted-foreground">No changes yet.</p>
+            <p>No changes yet.</p>
           )}
         </CardContent>
       </Card>
-    </>
+    </article>
   );
 }

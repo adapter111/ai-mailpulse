@@ -4,10 +4,11 @@ import { getAnalysis } from "@/lib/api";
 
 export async function AnalysisPanel() {
   const overview = await getAnalysis();
-  // When the backend is down, the dashboard already says so above.
-  return overview && <AnalysisControls initial={overview} />;
+  // When the backend is down or there are no requests, the top of the page explains what to do.
+  if (!overview || overview.completed + overview.pending + overview.failed === 0) return null;
+  return <AnalysisControls initial={overview} />;
 }
 
 export function AnalysisPanelSkeleton() {
-  return <Skeleton className="h-36 rounded-xl" aria-hidden />;
+  return <Skeleton className="h-20" aria-hidden />;
 }

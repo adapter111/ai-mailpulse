@@ -101,12 +101,12 @@ function SelectionList({ items, nouns, everything, inBin = false, children }: Se
       <div
         role="group"
         aria-label="Selection"
-        className="mb-2 flex min-h-8 flex-wrap items-center gap-2 px-2 text-sm"
+        className="gutter flex min-h-9 flex-wrap items-center gap-3 pb-4"
       >
-        <label className="mr-2 flex items-center gap-2 py-1">
+        <label className="mr-2 flex items-center gap-3 py-1">
           <input
             type="checkbox"
-            className="size-4 accent-primary"
+            className="size-4 accent-brand"
             ref={(box) => {
               if (box) box.indeterminate = pageCount > 0 && pageCount < items.length;
             }}
@@ -119,7 +119,7 @@ function SelectionList({ items, nouns, everything, inBin = false, children }: Se
           />
           {hasMore ? "Select all on this page" : "Select all"}
         </label>
-        <span role="status" className="text-muted-foreground tabular-nums">
+        <span role="status" className="text-muted-foreground">
           {count > 0 && `${count.toLocaleString("en")} selected`}
         </span>
         {count > 0 && (
@@ -179,7 +179,7 @@ export function SelectBox({ kind, id, name }: BinTarget & { name: string }) {
     <label className="relative z-10 -m-2 flex w-fit p-2">
       <input
         type="checkbox"
-        className="size-4 accent-primary"
+        className="size-4 accent-brand"
         aria-label={`Select ${name}`}
         checked={selected.has(keyOf({ kind, id }))}
         onChange={(event) => toggle([{ kind, id }], event.target.checked)}

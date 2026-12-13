@@ -28,7 +28,7 @@ export function ReviewControls({ id, analysis }: { id: number; analysis: Analysi
     send("review", { analysis_id: analysis?.id, decision });
 
   return (
-    <div className="flex w-full flex-wrap items-center gap-2 text-sm">
+    <div className="flex w-full flex-wrap items-center gap-3">
       <span className="mr-auto" role="status">
         {error ? (
           <span className="text-destructive">{error}</span>

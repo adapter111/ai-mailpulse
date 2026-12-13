@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleAlert, CircleCheck, Upload } from "lucide-react";
+import { CircleAlert, CircleCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
@@ -98,15 +98,14 @@ export function ImportWizard() {
             if (!busy) chooseFile(event.dataTransfer.files[0]);
           }}
           className={cn(
-            "flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed px-6 py-12 text-center transition-colors hover:bg-muted/50 has-focus-visible:border-ring has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
-            dragging && "border-ring bg-muted",
+            "gutter flex cursor-pointer flex-col items-center gap-2 rounded-3xl border-2 border-dashed border-input py-16 text-center transition-colors hover:border-brand hover:bg-card has-focus-visible:border-brand",
+            dragging && "border-brand bg-card",
           )}
         >
-          <Upload className="size-6 text-muted-foreground" aria-hidden />
-          <span className="font-medium" aria-live="polite">
+          <span className="font-heading text-2xl" aria-live="polite">
             {busy ? `Checking ${file?.name}…` : "Choose a CSV file or drop it here"}
           </span>
-          <span className="text-sm text-muted-foreground">
+          <span className="text-muted-foreground">
             UTF-8, with column names in the first row. Up to 5 MB and 5,000 rows.
           </span>
           <input

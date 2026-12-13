@@ -1,11 +1,11 @@
-# AI Business Operations Assistant
+# Ops Assistant
 
 [![Tests](https://github.com/adapter111/ai-business-assistant/actions/workflows/tests.yml/badge.svg)](https://github.com/adapter111/ai-business-assistant/actions/workflows/tests.yml)
 
-Turns a CSV file of customer messages into sorted requests, a dashboard and a business report. The
+An AI business operations assistant. It turns a CSV file of customer messages into sorted requests, a dashboard and a business report. The
 AI suggests; a person decides.
 
-![Dashboard with request totals, a weekly chart, trends and breakdowns](screenshots/dashboard.png)
+![Dashboard with the main finding as its headline, a weekly chart, requests to review and a breakdown](screenshots/dashboard.png)
 
 ## What it does
 
@@ -13,11 +13,11 @@ AI suggests; a person decides.
 2. **Classify:** Google Gemini gives each message a category, priority, sentiment, summary and
    suggested next step.
    Messages can be in any language: the app shows which one, and an English translation.
-3. **Explore:** charts, week-to-week trends, search and filters, with open and resolved requests in
-   separate tabs.
+3. **Explore:** the dashboard opens with the biggest change. Requests can be searched and filtered,
+   with open and resolved ones in separate tabs, and open beside the list.
 4. **Review:** accept, correct or reject each AI result, change the status and add notes.
 5. **Report:** creates a summary with problems, risks and recommendations, as PDF or Markdown.
-6. **Act:** suggested tasks wait in the Action Center until someone approves or rejects them.
+6. **Act:** suggested tasks wait on the Actions page until someone approves or rejects them.
 
 An audit log records changes and decisions. Deleted imports, requests, reports and log entries stay
 in a bin for one day, where they can be restored or deleted for good. Requests, log entries and items
@@ -25,8 +25,8 @@ in the bin can be selected and deleted together. The app has a light and a dark 
 
 | Reviewing a request | Business report |
 | --- | --- |
-| ![A request with its AI suggestion, notes and history](screenshots/request.png) | ![A report with a summary, key problems, trends and risks](screenshots/report.png) |
-| **Action Center** | **Dark mode** |
+| ![The list of requests, with one open beside it](screenshots/request.png) | ![A report with a summary, key problems, trends and risks](screenshots/report.png) |
+| **Suggested actions** | **Dark mode** |
 | ![Suggested tasks waiting for approval](screenshots/action-center.png) | ![The dashboard in dark mode](screenshots/dashboard-dark.png) |
 
 ## How it keeps the AI in check

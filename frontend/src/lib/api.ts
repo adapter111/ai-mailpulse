@@ -42,7 +42,10 @@ async function get<T>(path: string, acceptStatus: number[] = []): Promise<T | nu
 export const getDashboardSummary = () => get<DashboardSummary>("/dashboard/summary");
 
 // The health endpoint answers 503 with a normal body when the database is down.
-export const getHealth = () => get<Health>("/health", [503]);
+// It is asked right after a failed request, when the backend may just have closed the shared
+// connection, so one failure is not proof that the backend is down.
+export const getHealth = async () =>
+  (await get<Health>("/health", [503])) ?? (await get<Health>("/health", [503]));
 
 export const getImports = () => get<ImportRecord[]>("/imports");
 

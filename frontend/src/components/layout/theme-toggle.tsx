@@ -1,7 +1,5 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
-
 function switchTheme() {
   const dark = document.documentElement.classList.toggle("dark");
   try {
@@ -13,20 +11,17 @@ function switchTheme() {
 
 /** Both labels are always in the page; the theme decides which one is shown. */
 export function ThemeToggle() {
-  const textClass = "sr-only md:not-sr-only";
   return (
     <button
       type="button"
       onClick={switchTheme}
-      className="cursor-pointer rounded-md px-3 py-2 text-sm outline-none hover:bg-sidebar-accent focus-visible:ring-3 focus-visible:ring-ring/50 md:w-full"
+      className="cursor-pointer rounded-full border border-input px-4 py-1.5 text-[0.9375rem] outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span className="flex items-center gap-2.5 dark:hidden">
-        <Moon className="size-4" aria-hidden />
-        <span className={textClass}>Dark mode</span>
+      <span className="dark:hidden">
+        Dark<span className="sr-only"> mode</span>
       </span>
-      <span className="hidden items-center gap-2.5 dark:flex">
-        <Sun className="size-4" aria-hidden />
-        <span className={textClass}>Light mode</span>
+      <span className="hidden dark:inline">
+        Light<span className="sr-only"> mode</span>
       </span>
     </button>
   );

@@ -37,7 +37,7 @@ export function Note({ requestId, note }: { requestId: number; note: RequestNote
   return (
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap items-center gap-1">
-        <time className="mr-auto text-xs text-muted-foreground">
+        <time className="mr-auto text-sm text-muted-foreground">
           {formatCreatedAt(note.created_at)}
         </time>
         {mode === "view" && (

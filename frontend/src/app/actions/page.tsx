@@ -1,44 +1,43 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 
+import { PageHeader } from "@/components/layout/page-header";
 import { ActionCard } from "@/components/actions/action-card";
-import { buttonVariants } from "@/components/ui/button";
+import { TabLinks } from "@/components/tab-links";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getActions } from "@/lib/api";
 import { approvalLabels } from "@/lib/labels";
 import type { ApprovalStatus } from "@/types/api";
 
-export const metadata: Metadata = { title: "Action Center · AI Business Operations Assistant" };
+export const metadata: Metadata = { title: "Actions" };
 
 const tabs: [string, string][] = [["all", "All"], ...Object.entries(approvalLabels)];
 
 async function Actions({ searchParams }: Pick<PageProps<"/actions">, "searchParams">) {
   const { status } = await searchParams;
-  const current = typeof status === "string" && Object.hasOwn(approvalLabels, status) ? status : "all";
+  const current =
+    typeof status === "string" && Object.hasOwn(approvalLabels, status) ? status : "all";
   const actions = await getActions(current === "all" ? null : (current as ApprovalStatus));
 
   return (
     <>
-      <nav aria-label="Filter actions" className="flex flex-wrap gap-2">
-        {tabs.map(([value, label]) => (
-          <Link
-            key={value}
-            href={value === "all" ? "/actions" : `/actions?status=${value}`}
-            aria-current={value === current ? "page" : undefined}
-            className={buttonVariants({ variant: value === current ? "secondary" : "ghost" })}
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
+      <div>
+        <TabLinks
+          label="Filter actions"
+          tabs={tabs.map(([value, label]) => ({
+            href: value === "all" ? "/actions" : `/actions?status=${value}`,
+            label,
+            current: value === current,
+          }))}
+        />
+      </div>
       {!actions ? (
-        <p role="alert" className="text-sm text-muted-foreground">
+        <p role="alert" className="panel gutter py-10">
           The actions couldn&apos;t be loaded. Check that the backend is running, then reload this
           page.
         </p>
       ) : actions.length === 0 ? (
-        <p className="rounded-xl border border-dashed px-6 py-12 text-center text-sm text-muted-foreground">
+        <p className="panel gutter py-10">
           {current === "all"
             ? "No actions yet. They are suggested when you create a report."
             : "No actions here."}
@@ -58,16 +57,14 @@ async function Actions({ searchParams }: Pick<PageProps<"/actions">, "searchPara
 
 export default function ActionsPage({ searchParams }: PageProps<"/actions">) {
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6">
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight">Action Center</h1>
-        <p className="text-sm text-muted-foreground">
-          Tasks suggested by AI reports. Nothing happens automatically; you decide.
-        </p>
-      </header>
-      <Suspense fallback={<Skeleton className="h-96 rounded-xl" aria-hidden />}>
+    <>
+      <PageHeader
+        title="Actions"
+        description="Tasks suggested by AI reports. Nothing happens automatically; you decide."
+      />
+      <Suspense fallback={<Skeleton className="h-96" aria-hidden />}>
         <Actions searchParams={searchParams} />
       </Suspense>
-    </div>
+    </>
   );
 }

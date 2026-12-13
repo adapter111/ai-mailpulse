@@ -57,6 +57,9 @@ const sentFormat = new Intl.DateTimeFormat("en", {
 export const formatSentAt = (value: string | null) =>
   value ? sentFormat.format(new Date(value)) : "Unknown";
 
+/** The day a request was sent, for lists. Also in UTC. */
+export const formatSentDay = (value: string | null) => (value ? formatDay(value) : "");
+
 export const approvalLabels: Record<ApprovalStatus, string> = {
   pending: "Waiting",
   approved: "Approved",

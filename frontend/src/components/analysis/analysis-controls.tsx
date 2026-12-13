@@ -6,14 +6,6 @@ import { useEffect, useState } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { fetchAnalysis, startAnalysis, stopAnalysis } from "@/lib/analysis-client";
 import type { AnalysisOverview } from "@/types/api";
@@ -79,74 +71,70 @@ export function AnalysisControls({ initial }: { initial: AnalysisOverview }) {
   const problem = error ?? (running ? null : job?.message);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>AI analysis</CardTitle>
-        <CardDescription>
-          {overview.completed} analyzed, {overview.pending} waiting
-          {overview.failed > 0 && `, ${overview.failed} failed`}. Messages are sent to Google
-          Gemini ({overview.model}).
-        </CardDescription>
-        {running && (
-          <CardAction>
-            <Button variant="outline" disabled={busy} onClick={() => run(stopAnalysis)}>
-              Stop
-            </Button>
-          </CardAction>
-        )}
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        {running && job ? (
-          <div className="flex flex-col gap-2">
-            <progress
-              className="h-2 w-full overflow-hidden rounded-full [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
-              aria-label="Analysis progress"
-              value={processed}
-              max={job.total}
-            />
-            <p className="text-sm text-muted-foreground tabular-nums">
-              {processed} of {job.total} processed
-            </p>
-          </div>
-        ) : !overview.configured ? (
-          <p className="text-sm text-muted-foreground">
-            Add your Gemini key to .env and restart the backend to start analyzing.
+    <section aria-label="AI analysis" className="panel gutter flex flex-col gap-4 py-5">
+      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+        <div>
+          <h2 className="inline font-medium">AI analysis: </h2>
+          <p className="inline text-muted-foreground">
+            {remaining === 0 && overview.completed > 0
+              ? "every request has been analyzed"
+              : `${overview.completed} analyzed, ${overview.pending} waiting`}
+            {overview.failed > 0 && `, ${overview.failed} failed`}.
+            {remaining > 0 &&
+              (overview.configured
+                ? ` Messages are sent to Google Gemini (${overview.model}).`
+                : " Add your Gemini key to .env and restart the backend to start analyzing.")}
           </p>
-        ) : remaining === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            {overview.completed > 0
-              ? "Every request has been analyzed."
-              : "Import a CSV file first, then analyze its requests here."}
-          </p>
+        </div>
+        {running ? (
+          <Button variant="outline" disabled={busy} onClick={() => run(stopAnalysis)}>
+            Stop
+          </Button>
         ) : (
-          <div className="flex flex-wrap items-center gap-2">
-            <NativeSelect
-              aria-label="How many requests to analyze"
-              value={amount}
-              onChange={(event) => setAmount(event.target.value)}
-            >
-              {AMOUNTS.map((value) => (
-                <NativeSelectOption key={value} value={value}>
-                  Up to {value} requests
-                </NativeSelectOption>
-              ))}
-              <NativeSelectOption value="all">All {remaining} remaining</NativeSelectOption>
-            </NativeSelect>
-            <Button
-              disabled={busy}
-              onClick={() => run(() => startAnalysis(amount === "all" ? null : Number(amount)))}
-            >
-              Analyze
-            </Button>
-          </div>
+          overview.configured &&
+          remaining > 0 && (
+            <div className="flex flex-wrap items-center gap-3">
+              <NativeSelect
+                aria-label="How many requests to analyze"
+                value={amount}
+                onChange={(event) => setAmount(event.target.value)}
+              >
+                {AMOUNTS.map((value) => (
+                  <NativeSelectOption key={value} value={value}>
+                    Up to {value} requests
+                  </NativeSelectOption>
+                ))}
+                <NativeSelectOption value="all">All {remaining} remaining</NativeSelectOption>
+              </NativeSelect>
+              <Button
+                disabled={busy}
+                onClick={() => run(() => startAnalysis(amount === "all" ? null : Number(amount)))}
+              >
+                Analyze
+              </Button>
+            </div>
+          )
         )}
-        {problem && (
-          <Alert variant={error ? "destructive" : "default"}>
-            <CircleAlert aria-hidden />
-            <AlertDescription>{problem}</AlertDescription>
-          </Alert>
-        )}
-      </CardContent>
-    </Card>
+      </div>
+      {running && job && (
+        <div className="flex items-center gap-4">
+          <progress
+            className="h-2 min-w-0 flex-1 appearance-none overflow-hidden rounded-full bg-muted [&::-moz-progress-bar]:bg-brand [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-brand [&::-webkit-progress-value]:transition-all"
+            aria-label="Analysis progress"
+            value={processed}
+            max={job.total}
+          />
+          <span>
+            {processed} of {job.total}
+          </span>
+        </div>
+      )}
+      {problem && (
+        <Alert variant={error ? "destructive" : "default"}>
+          <CircleAlert aria-hidden />
+          <AlertDescription>{problem}</AlertDescription>
+        </Alert>
+      )}
+    </section>
   );
 }

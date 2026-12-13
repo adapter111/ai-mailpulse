@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 
+import { PageHeader } from "@/components/layout/page-header";
 import { AuditTable } from "@/components/audit/audit-table";
-import { buttonVariants } from "@/components/ui/button";
+import { TabLinks } from "@/components/tab-links";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export const metadata: Metadata = { title: "Audit log · AI Business Operations Assistant" };
+export const metadata: Metadata = { title: "Log" };
 
 const tabs = [
   { type: null, label: "All" },
@@ -26,18 +26,16 @@ async function Entries({ searchParams }: Pick<PageProps<"/audit">, "searchParams
 
   return (
     <>
-      <nav aria-label="Filter entries" className="flex flex-wrap gap-2">
-        {tabs.map(({ type, label }) => (
-          <Link
-            key={label}
-            href={type ? `/audit?type=${type}` : "/audit"}
-            aria-current={type === current.type ? "page" : undefined}
-            className={buttonVariants({ variant: type === current.type ? "secondary" : "ghost" })}
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
+      <div>
+        <TabLinks
+          label="Filter entries"
+          tabs={tabs.map(({ type, label }) => ({
+            href: type ? `/audit?type=${type}` : "/audit",
+            label,
+            current: type === current.type,
+          }))}
+        />
+      </div>
       <AuditTable filters={filters} />
     </>
   );
@@ -45,16 +43,14 @@ async function Entries({ searchParams }: Pick<PageProps<"/audit">, "searchParams
 
 export default function AuditPage({ searchParams }: PageProps<"/audit">) {
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight">Audit log</h1>
-        <p className="text-sm text-muted-foreground">
-          Changes and decisions people made, and the reports they created.
-        </p>
-      </header>
-      <Suspense fallback={<Skeleton className="h-96 rounded-xl" aria-hidden />}>
+    <>
+      <PageHeader
+        title="Log"
+        description="Changes and decisions people made, and the reports they created."
+      />
+      <Suspense fallback={<Skeleton className="h-96" aria-hidden />}>
         <Entries searchParams={searchParams} />
       </Suspense>
-    </div>
+    </>
   );
 }

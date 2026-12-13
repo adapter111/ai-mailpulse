@@ -22,12 +22,12 @@ export async function ImportHistory() {
       </CardHeader>
       <CardContent>
         {!imports ? (
-          <p role="alert" className="text-sm text-muted-foreground">
+          <p role="alert">
             The import history couldn&apos;t be loaded. Check that the backend is running, then
             reload this page.
           </p>
         ) : imports.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No files imported yet.</p>
+          <p>No files imported yet.</p>
         ) : (
           <Table>
             <TableHeader>
@@ -72,5 +72,5 @@ export async function ImportHistory() {
 }
 
 export function ImportHistorySkeleton() {
-  return <Skeleton className="h-40 rounded-xl" aria-hidden />;
+  return <Skeleton className="h-40" aria-hidden />;
 }

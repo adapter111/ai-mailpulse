@@ -26,7 +26,7 @@ export function ApprovalButtons({ id, status }: { id: number; status: ApprovalSt
   }
 
   return (
-    <div className="flex w-full flex-wrap items-center gap-2 text-sm">
+    <div className="flex w-full flex-wrap items-center gap-3">
       <span className="mr-auto" role="status">
         {failed ? (
           <span className="text-destructive">Couldn&apos;t save. Try again.</span>

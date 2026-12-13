@@ -3,6 +3,7 @@ import { Download, TriangleAlert } from "lucide-react";
 import { ActionCard } from "@/components/actions/action-card";
 import { DeleteButton } from "@/components/bin/delete-button";
 import { TrendList } from "@/components/dashboard/trend-list";
+import { PageHeader } from "@/components/layout/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,9 +13,9 @@ import type { ReportDetail } from "@/types/api";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-2">
-      <h2 className="font-medium">{title}</h2>
-      {children}
+    <section className="grid gap-x-8 gap-y-3 lg:grid-cols-[14rem_minmax(0,48rem)]">
+      <h2 className="text-lg font-medium">{title}</h2>
+      <div>{children}</div>
     </section>
   );
 }
@@ -40,17 +41,18 @@ export function ReportView({ report }: { report: ReportDetail }) {
 
   return (
     <>
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight break-words">{report.title}</h1>
-          <p className="text-sm text-muted-foreground">
+      <PageHeader
+        title={report.title}
+        description={
+          <>
             {statistics.first_date &&
               statistics.last_date &&
               `Requests from ${formatDay(statistics.first_date)} to ${formatDay(statistics.last_date)}. `}
             Created {formatCreatedAt(report.created_at)}.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
+          </>
+        }
+      >
+        <div className="flex flex-wrap gap-3">
           {(["pdf", "md"] as const).map((format) => (
             <a
               key={format}
@@ -64,7 +66,7 @@ export function ReportView({ report }: { report: ReportDetail }) {
           ))}
           <DeleteButton kind="report" id={report.id} name={report.title} redirectTo="/reports" />
         </div>
-      </header>
+      </PageHeader>
 
       {statistics.unverified_numbers.length > 0 && (
         <Alert>
@@ -82,12 +84,14 @@ export function ReportView({ report }: { report: ReportDetail }) {
           <CardTitle>Executive summary</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-5">
-          <p className="text-base">{report.executive_summary}</p>
-          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <p className="max-w-3xl font-heading text-xl leading-relaxed text-pretty">
+            {report.executive_summary}
+          </p>
+          <dl className="mt-4 flex flex-wrap gap-x-16 gap-y-6">
             {figures.map(([label, value]) => (
-              <div key={label} className="flex flex-col-reverse rounded-lg border px-3 py-2">
-                <dt className="text-xs text-muted-foreground">{label}</dt>
-                <dd className="text-xl font-semibold tabular-nums">{value}</dd>
+              <div key={label} className="flex flex-col-reverse">
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd className="font-heading text-4xl tracking-tight">{value}</dd>
               </div>
             ))}
           </dl>
@@ -95,13 +99,13 @@ export function ReportView({ report }: { report: ReportDetail }) {
       </Card>
 
       <Card>
-        <CardContent className="flex flex-col gap-6">
+        <CardContent className="flex flex-col gap-10">
           <Section title="Key problems">
             <ul className="flex flex-col gap-3">
               {content.key_problems.map((problem) => (
                 <li key={problem.title}>
                   <span className="font-medium">{problem.title}</span>
-                  <span className="block text-muted-foreground">{problem.detail}</span>
+                  <span className="block">{problem.detail}</span>
                 </li>
               ))}
             </ul>
@@ -126,7 +130,8 @@ export function ReportView({ report }: { report: ReportDetail }) {
         </CardContent>
       </Card>
 
-      <Section title="Suggested actions">
+      <section aria-label="Suggested actions">
+        <h2 className="pt-8 pb-5 font-heading text-2xl">Suggested actions</h2>
         <ul className="flex flex-col gap-4">
           {report.actions.map((action) => (
             <li key={action.id}>
@@ -134,7 +139,7 @@ export function ReportView({ report }: { report: ReportDetail }) {
             </li>
           ))}
         </ul>
-      </Section>
+      </section>
     </>
   );
 }
