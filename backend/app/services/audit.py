@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.models import ActionItem, AuditLog, BusinessReport, CustomerRequest, Import, User
 from app.schemas.audit import AuditEntry, AuditListItem, AuditPage, EntityType
+from app.schemas.bin import MAX_SELECTED
 
 PAGE_SIZE = 50
 RECORD_LIMIT = 100
@@ -62,9 +63,7 @@ def list_entries(
     session: Session, user: User, entity_type: EntityType | None, page: int
 ) -> AuditPage:
     """One page of the user's entries, newest first. Past the end, the last page."""
-    conditions = [AuditLog.user_id == user.id, AuditLog.deleted_at.is_(None)]
-    if entity_type:
-        conditions.append(AuditLog.entity_type == entity_type)
+    conditions = _conditions(user, entity_type)
     total = session.scalar(select(func.count()).select_from(AuditLog).where(*conditions))
     pages = max(1, ceil(total / PAGE_SIZE))
     page = min(page, pages)
@@ -77,6 +76,25 @@ def list_entries(
     ).all()
 
     return AuditPage(items=describe(session, entries), total=total, page=page, pages=pages)
+
+
+def list_ids(session: Session, user: User, entity_type: EntityType | None) -> list[int]:
+    """All of the user's entries, so they can be selected at once."""
+    return list(
+        session.scalars(
+            select(AuditLog.id)
+            .where(*_conditions(user, entity_type))
+            .order_by(AuditLog.id.desc())
+            .limit(MAX_SELECTED)
+        )
+    )
+
+
+def _conditions(user: User, entity_type: EntityType | None) -> list:
+    conditions = [AuditLog.user_id == user.id, AuditLog.deleted_at.is_(None)]
+    if entity_type:
+        conditions.append(AuditLog.entity_type == entity_type)
+    return conditions
 
 
 def describe(session: Session, entries: Sequence[AuditLog]) -> list[AuditListItem]:

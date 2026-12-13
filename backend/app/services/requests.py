@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session, aliased
 from app.models import AIAnalysis, CustomerRequest, Import, RequestNote, User
 from app.models.enums import RequestStatus, ReviewStatus
 from app.schemas.audit import EntityType
+from app.schemas.bin import MAX_SELECTED
 from app.schemas.requests import (
     AnalysisRead,
     NoteRead,
@@ -57,6 +58,9 @@ def with_latest_analysis(query: Select, user: User, import_id: int | None = None
     return query if import_id is None else query.where(Import.id == import_id)
 
 
+_NEWEST_FIRST = (CustomerRequest.submitted_at.desc().nulls_last(), CustomerRequest.id.desc())
+
+
 def list_requests(session: Session, user: User, filters: RequestFilters, page: int) -> RequestPage:
     """One page of matching requests, most recently sent first. Past the end, the last page."""
     conditions = _conditions(filters)
@@ -74,7 +78,7 @@ def list_requests(session: Session, user: User, filters: RequestFilters, page: i
             select(CustomerRequest, LatestAnalysis, func.coalesce(needs_review, False)), user
         )
         .where(*conditions)
-        .order_by(CustomerRequest.submitted_at.desc().nulls_last(), CustomerRequest.id.desc())
+        .order_by(*_NEWEST_FIRST)
         .limit(PAGE_SIZE)
         .offset((page - 1) * PAGE_SIZE)
     )
@@ -103,6 +107,18 @@ def list_requests(session: Session, user: User, filters: RequestFilters, page: i
         },
         page=page,
         pages=pages,
+    )
+
+
+def list_ids(session: Session, user: User, filters: RequestFilters) -> list[int]:
+    """All matching requests, so they can be selected at once."""
+    return list(
+        session.scalars(
+            with_latest_analysis(select(CustomerRequest.id), user)
+            .where(*_conditions(filters))
+            .order_by(*_NEWEST_FIRST)
+            .limit(MAX_SELECTED)
+        )
     )
 
 

@@ -147,6 +147,8 @@ export type AuditListItem = AuditEntry & {
 
 export type BinKind = "import" | "request" | "report" | "log";
 
+export type BinTarget = { kind: BinKind; id: number };
+
 export type BinItem = {
   kind: BinKind;
   id: number;

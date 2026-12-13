@@ -6,16 +6,17 @@ restoring the import brings back exactly what it held before.
 
 import asyncio
 import logging
+from collections.abc import Collection
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import Select, and_, delete, select
+from sqlalchemy import Select, and_, delete, select, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core.database import get_engine
 from app.models import AuditLog, BusinessReport, CustomerRequest, Import, User
 from app.schemas.audit import EntityType
-from app.schemas.bin import BinItem, BinKind
+from app.schemas.bin import BinAction, BinChange, BinItem, BinKind
 from app.services import audit
 
 logger = logging.getLogger(__name__)
@@ -36,39 +37,50 @@ live_request = and_(CustomerRequest.deleted_at.is_(None), Import.deleted_at.is_(
 live_report = and_(BusinessReport.deleted_at.is_(None), Import.deleted_at.is_(None))
 
 
-def move_to_bin(session: Session, user: User, kind: BinKind, record_id: int) -> bool:
-    """Returns False if there is no such record, or it is already in the bin."""
+def move_to_bin(session: Session, user: User, kind: BinKind, record_ids: Collection[int]) -> int:
+    """Returns how many were deleted. Leaves out unknown records and those already in the bin."""
     model = _MODELS[kind]
-    record = _lock(session, model, _owned(kind, user).where(model.deleted_at.is_(None)), record_id)
-    if record is None:
-        return False
-    record.deleted_at = datetime.now(UTC)
-    _log(session, user, kind, record_id, "deleted")
-    session.commit()
-    return True
+    ids = _lock(session, kind, _owned(kind, user).where(model.deleted_at.is_(None)), record_ids)
+    session.execute(update(model).where(model.id.in_(ids)).values(deleted_at=datetime.now(UTC)))
+    return _finish(session, user, kind, ids, "deleted")
 
 
-def restore(session: Session, user: User, kind: BinKind, record_id: int) -> bool:
-    """Returns False if the record isn't in the bin, or its day is over."""
-    record = _lock(session, _MODELS[kind], _in_bin(kind, user), record_id)
-    if record is None:
-        return False
-    record.deleted_at = None
-    _log(session, user, kind, record_id, "restored")
-    session.commit()
-    return True
-
-
-def delete_for_good(session: Session, user: User, kind: BinKind, record_id: int) -> bool:
-    """Returns False if the record isn't in the bin. Only what is in the bin can be deleted."""
+def restore(session: Session, user: User, kind: BinKind, record_ids: Collection[int]) -> int:
+    """Returns how many were restored. Leaves out what isn't in the bin, or whose day is over."""
     model = _MODELS[kind]
-    if _lock(session, model, _in_bin(kind, user), record_id) is None:
-        return False
-    # The database also deletes what belongs to it, such as notes and analyses.
-    session.execute(delete(model).where(model.id == record_id))
-    _log(session, user, kind, record_id, "deleted_for_good")
-    session.commit()
-    return True
+    ids = _lock(session, kind, _in_bin(kind, user), record_ids)
+    session.execute(update(model).where(model.id.in_(ids)).values(deleted_at=None))
+    return _finish(session, user, kind, ids, "restored")
+
+
+def delete_for_good(
+    session: Session, user: User, kind: BinKind, record_ids: Collection[int]
+) -> int:
+    """Returns how many were deleted. Only what is in the bin can be deleted for good."""
+    model = _MODELS[kind]
+    ids = _lock(session, kind, _in_bin(kind, user), record_ids)
+    # The database also deletes what belongs to them, such as notes and analyses.
+    session.execute(delete(model).where(model.id.in_(ids)))
+    return _finish(session, user, kind, ids, "deleted_for_good")
+
+
+_ACTIONS = {
+    BinAction.DELETE: move_to_bin,
+    BinAction.RESTORE: restore,
+    BinAction.DELETE_FOR_GOOD: delete_for_good,
+}
+
+
+def change_many(session: Session, user: User, change: BinChange) -> int:
+    """Do the same with several records. Returns how many were changed."""
+    by_kind: dict[BinKind, set[int]] = {}
+    for item in change.items:
+        by_kind.setdefault(item.kind, set()).add(item.id)
+    return sum(
+        _ACTIONS[change.action](session, user, kind, by_kind[kind])
+        for kind in BinKind
+        if kind in by_kind
+    )
 
 
 def list_items(session: Session, user: User) -> list[BinItem]:
@@ -143,18 +155,26 @@ def _in_bin(kind: BinKind, user: User) -> Select:
     return _owned(kind, user).where(_MODELS[kind].deleted_at > datetime.now(UTC) - KEEP_FOR)
 
 
-def _lock(session: Session, model: type, query: Select, record_id: int):
-    return session.scalar(
-        query.where(model.id == record_id)
-        .with_for_update(of=model)
-        .execution_options(populate_existing=True)
+def _lock(session: Session, kind: BinKind, query: Select, record_ids: Collection[int]) -> list[int]:
+    """The IDs that match the query. Nobody else can change these records until the commit."""
+    model = _MODELS[kind]
+    return list(
+        session.scalars(
+            query.with_only_columns(model.id)
+            .where(model.id.in_(record_ids))
+            .order_by(model.id)
+            .with_for_update(of=model)
+        )
     )
 
 
-def _log(session: Session, user: User, kind: BinKind, record_id: int, action: str) -> None:
+def _finish(session: Session, user: User, kind: BinKind, ids: list[int], action: str) -> int:
     # An entry about every deleted entry would mean the log could never be cleaned up.
     if kind != BinKind.LOG:
-        audit.record(session, user.id, EntityType(kind.value), record_id, action)
+        for record_id in ids:
+            audit.record(session, user.id, EntityType(kind.value), record_id, action)
+    session.commit()
+    return len(ids)
 
 
 def _get_name(record: Import | CustomerRequest | BusinessReport | AuditLog) -> str | None:

@@ -18,3 +18,13 @@ def list_entries(
 ) -> AuditPage:
     """Everything that was changed or decided, newest first."""
     return audit.list_entries(session, user, entity_type, page)
+
+
+@router.get("/ids")
+def list_ids(
+    session: SessionDep,
+    user: CurrentUser,
+    entity_type: Annotated[EntityType | None, Query(alias="type")] = None,
+) -> list[int]:
+    """The IDs of all entries, to select them at once."""
+    return audit.list_ids(session, user, entity_type)

@@ -20,7 +20,8 @@ AI suggests; a person decides.
 6. **Act:** suggested tasks wait in the Action Center until someone approves or rejects them.
 
 An audit log records changes and decisions. Deleted imports, requests, reports and log entries stay
-in a bin for one day, where they can be restored or deleted for good. The app has a light and a dark mode.
+in a bin for one day, where they can be restored or deleted for good. Requests, log entries and items
+in the bin can be selected and deleted together. The app has a light and a dark mode.
 
 | Reviewing a request | Business report |
 | --- | --- |

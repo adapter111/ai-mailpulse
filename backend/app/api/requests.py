@@ -71,6 +71,16 @@ def list_requests(
     return requests.list_requests(session, user, filters, page)
 
 
+@router.get("/ids")
+def list_ids(
+    session: SessionDep,
+    user: CurrentUser,
+    filters: Annotated[RequestFilters, Depends(get_filters)],
+) -> list[int]:
+    """The IDs of all matching requests, to select them at once."""
+    return requests.list_ids(session, user, filters)
+
+
 @router.get("/{request_id}")
 def get_request(request_id: RequestId, session: SessionDep, user: CurrentUser) -> RequestDetail:
     """A request with its analyses, notes and history."""

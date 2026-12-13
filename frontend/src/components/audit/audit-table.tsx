@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { DeleteButton } from "@/components/bin/delete-button";
+import { SelectBox, Selection } from "@/components/bin/selection";
 import { PageLinks } from "@/components/page-links";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import {
@@ -41,51 +42,74 @@ export async function AuditTable({ filters }: { filters: URLSearchParams }) {
     );
   }
 
+  const query = new URLSearchParams(filters);
+  query.delete("page");
+
   return (
     <Card>
       <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Time</TableHead>
-              <TableHead>Record</TableHead>
-              <TableHead>What happened</TableHead>
-              <TableHead>
-                <span className="sr-only">Delete</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data.items.map((entry) => (
-              <TableRow key={entry.id}>
-                <TableCell className="tabular-nums">{formatCreatedAt(entry.created_at)}</TableCell>
-                <TableCell className="max-w-72 min-w-40 whitespace-normal">
-                  <span className="text-muted-foreground">{entityLabels[entry.entity_type]}</span>{" "}
-                  {entry.entity_exists ? (
-                    <Link
-                      href={pageOf(entry)}
-                      className="break-words underline-offset-4 hover:underline"
-                    >
-                      {entry.entity_name ?? entry.entity_id}
-                    </Link>
-                  ) : (
-                    <span className="break-words">
-                      {entry.entity_name ?? entry.entity_id} (deleted)
-                    </span>
-                  )}
-                </TableCell>
-                <TableCell className="min-w-48 whitespace-normal">{describeEntry(entry)}</TableCell>
-                <TableCell className="text-right">
-                  <DeleteButton
-                    kind="log"
-                    id={entry.id}
-                    name={`${nameEntry(entry)}: ${describeEntry(entry)}`}
-                  />
-                </TableCell>
+        <Selection
+          items={data.items.map(({ id }) => ({ kind: "log", id }))}
+          nouns={["log entry", "log entries"]}
+          everything={{ total: data.total, kind: "log", path: `/audit/ids?${query}` }}
+        >
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-8">
+                  <span className="sr-only">Select</span>
+                </TableHead>
+                <TableHead>Time</TableHead>
+                <TableHead>Record</TableHead>
+                <TableHead>What happened</TableHead>
+                <TableHead>
+                  <span className="sr-only">Delete</span>
+                </TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {data.items.map((entry) => (
+                <TableRow key={entry.id} className="has-checked:bg-muted">
+                  <TableCell>
+                    <SelectBox
+                      kind="log"
+                      id={entry.id}
+                      name={`${nameEntry(entry)}: ${describeEntry(entry)}`}
+                    />
+                  </TableCell>
+                  <TableCell className="tabular-nums">
+                    {formatCreatedAt(entry.created_at)}
+                  </TableCell>
+                  <TableCell className="max-w-72 min-w-40 whitespace-normal">
+                    <span className="text-muted-foreground">{entityLabels[entry.entity_type]}</span>{" "}
+                    {entry.entity_exists ? (
+                      <Link
+                        href={pageOf(entry)}
+                        className="break-words underline-offset-4 hover:underline"
+                      >
+                        {entry.entity_name ?? entry.entity_id}
+                      </Link>
+                    ) : (
+                      <span className="break-words">
+                        {entry.entity_name ?? entry.entity_id} (deleted)
+                      </span>
+                    )}
+                  </TableCell>
+                  <TableCell className="min-w-48 whitespace-normal">
+                    {describeEntry(entry)}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <DeleteButton
+                      kind="log"
+                      id={entry.id}
+                      name={`${nameEntry(entry)}: ${describeEntry(entry)}`}
+                    />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Selection>
       </CardContent>
       <CardFooter className="flex-wrap justify-between gap-2 text-sm">
         <span className="text-muted-foreground tabular-nums">

@@ -74,6 +74,8 @@ everything that belongs to them.
   copies.
 - **Log entries can be deleted too**, and that isn't logged. The audit log is therefore a record for
   the team, not proof against tampering.
+- **Several records can be changed in one call.** The browser sends the exact IDs, so only what was
+  selected is deleted, even if new records arrive in the meantime.
 - **Notes don't go to the bin.** They are deleted for good after confirming.
 
 ## Working with the AI

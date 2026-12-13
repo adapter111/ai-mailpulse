@@ -280,3 +280,74 @@ def test_other_users_records(client: TestClient, session: Session):
 
 def test_unknown_kind(client: TestClient):
     assert client.post("/api/bin/user/1").status_code == 422
+
+
+def change(client: TestClient, action: str, *targets: tuple[str, int]) -> int:
+    items = [{"kind": kind, "id": record_id} for kind, record_id in targets]
+    response = client.post("/api/bin", json={"action": action, "items": items})
+    assert response.status_code == 200
+    return response.json()["changed"]
+
+
+def test_change_many(client: TestClient, session: Session, ids: dict):
+    before = snapshot(client)
+    targets = [("request", record_id) for record_id in client.get("/api/requests/ids").json()]
+    targets.append(("log", ids["log"]))
+    assert len(targets) == 3
+    # Records that don't exist or are listed twice don't get in the way.
+    assert change(client, "delete", *targets, targets[0], ("request", 999_999)) == 3
+    assert change(client, "delete", *targets) == 0
+    assert client.get("/api/requests").json()["total"] == 0
+    assert sorted(binned(client)) == sorted(targets)
+    actions = [entry["action"] for entry in client.get("/api/audit").json()["items"]]
+    assert actions == ["deleted", "deleted"]
+
+    assert change(client, "restore", *targets) == 3
+    assert snapshot(client) == before
+
+    # Only what is in the bin can be deleted for good.
+    assert change(client, "delete_for_good", *targets) == 0
+    change(client, "delete", targets[0], targets[2])
+    assert change(client, "delete_for_good", *targets) == 2
+    assert binned(client) == []
+    assert client.get("/api/requests/ids").json() == [targets[1][1]]
+
+
+def test_select_all_follows_the_filters(client: TestClient, ids: dict):
+    first, second = client.get("/api/requests/ids").json()
+    client.patch(f"/api/requests/{first}", json={"status": "resolved"})
+    assert client.get("/api/requests/ids?view=open").json() == [second]
+    assert client.get("/api/requests/ids?view=resolved").json() == [first]
+    assert client.get("/api/requests/ids?search=nothing").json() == []
+    delete(client, ids, "report")
+    assert len(client.get("/api/audit/ids").json()) == 3
+    assert len(client.get("/api/audit/ids?type=report").json()) == 1
+
+
+def test_change_many_leaves_other_users_alone(client: TestClient, session: Session):
+    other = User(email="other@example.com")
+    session.add(other)
+    session.flush()
+    import_ = make_import(other)
+    session.add(import_)
+    session.commit()
+    targets = ("import", import_.id), ("request", import_.requests[0].id)
+    assert client.get("/api/requests/ids").json() == []
+    assert change(client, "delete", *targets) == 0
+    import_.deleted_at = datetime.now(UTC)
+    session.commit()
+    assert change(client, "restore", *targets) == 0
+    assert change(client, "delete_for_good", *targets) == 0
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"action": "delete", "items": []},
+        {"action": "burn", "items": [{"kind": "request", "id": 1}]},
+        {"action": "delete", "items": [{"kind": "user", "id": 1}]},
+        {"action": "delete", "items": [{"kind": "request", "id": 2**31}]},
+    ],
+)
+def test_change_many_refuses_bad_input(client: TestClient, body: dict):
+    assert client.post("/api/bin", json=body).status_code == 422
