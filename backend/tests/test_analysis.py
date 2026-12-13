@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.analysis import get_classifier, get_runner, get_session_factory
+from app.api.analysis import get_client, get_runner, get_session_factory
 from app.api.dependencies import get_current_user
 from app.core.config import Settings, get_settings
 from app.main import app
@@ -49,7 +49,7 @@ class InlineRunner(AnalysisRunner):
 @pytest.fixture
 def classifier(client: TestClient, session: Session) -> FakeClassifier:
     fake, runner = FakeClassifier(), InlineRunner()
-    app.dependency_overrides[get_classifier] = lambda: fake
+    app.dependency_overrides[get_client] = lambda: fake
     app.dependency_overrides[get_runner] = lambda: runner
     app.dependency_overrides[get_session_factory] = lambda: lambda: nullcontext(session)
     return fake

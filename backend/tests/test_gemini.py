@@ -4,7 +4,7 @@ import pytest
 from google.genai.errors import ClientError, ServerError
 
 from app.core.config import Settings
-from app.services.gemini import AIServiceError, GeminiClassifier, parse_results
+from app.services.gemini import AIServiceError, GeminiClient, parse_results
 
 VALID = {
     "category": "delivery",
@@ -65,7 +65,7 @@ def test_unreadable_answers(text: str | None):
     ],
 )
 def test_failures_are_explained(monkeypatch, error: Exception, explanation: str):
-    classifier = GeminiClassifier(Settings(_env_file=None, gemini_api_key="test"))
+    classifier = GeminiClient(Settings(_env_file=None, gemini_api_key="test"))
 
     def fail(**_):
         raise error

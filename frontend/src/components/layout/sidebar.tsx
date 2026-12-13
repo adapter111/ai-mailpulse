@@ -18,11 +18,8 @@ const pages = [
   { label: "Dashboard", icon: LayoutDashboard, href: "/" },
   { label: "Requests", icon: Inbox, href: "/requests" },
   { label: "Imports", icon: Upload, href: "/imports" },
-];
-
-const upcoming = [
-  { label: "Reports", icon: FileText },
-  { label: "Action Center", icon: ClipboardCheck },
+  { label: "Reports", icon: FileText, href: "/reports" },
+  { label: "Action Center", icon: ClipboardCheck, href: "/actions" },
 ];
 
 const itemClass = "flex shrink-0 items-center gap-2.5 rounded-md px-3 py-2 text-sm";
@@ -68,13 +65,6 @@ export function Sidebar() {
         <Suspense fallback={<PageLinks pathname={null} />}>
           <CurrentPageLinks />
         </Suspense>
-        {upcoming.map(({ label, icon: Icon }) => (
-          <span key={label} className={cn(itemClass, "text-muted-foreground")}>
-            <Icon className="size-4" aria-hidden />
-            {label}
-            <span className="ml-auto pl-1 text-xs">Soon</span>
-          </span>
-        ))}
       </nav>
     </aside>
   );

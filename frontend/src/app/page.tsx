@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { AnalysisPanel, AnalysisPanelSkeleton } from "@/components/analysis/analysis-panel";
 import { Charts, ChartsSkeleton } from "@/components/dashboard/charts";
 import { SummaryCards, SummaryCardsSkeleton } from "@/components/dashboard/summary-cards";
+import { Trends, TrendsSkeleton } from "@/components/dashboard/trends";
 import { SystemStatus, SystemStatusSkeleton } from "@/components/dashboard/system-status";
 
 export default function DashboardPage() {
@@ -26,6 +27,9 @@ export default function DashboardPage() {
       </Suspense>
       <Suspense fallback={<AnalysisPanelSkeleton />}>
         <AnalysisPanel />
+      </Suspense>
+      <Suspense fallback={<TrendsSkeleton />}>
+        <Trends />
       </Suspense>
       <Suspense fallback={<ChartsSkeleton />}>
         <Charts />

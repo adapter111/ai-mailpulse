@@ -1,13 +1,18 @@
 import { connection } from "next/server";
 
 import type {
+  ActionItem,
   AnalysisOverview,
+  ApprovalStatus,
   DashboardBreakdown,
   DashboardSummary,
   Health,
   ImportRecord,
   RequestDetail,
+  ReportDetail,
+  ReportSummary,
   RequestPage,
+  TrendOverview,
 } from "@/types/api";
 
 /**
@@ -45,11 +50,21 @@ export const getDashboardBreakdown = () => get<DashboardBreakdown>("/dashboard/b
 
 export const getRequests = (query: string) => get<RequestPage>(`/requests?${query}`);
 
-/** Returns "missing" when there is no such request, and null when the backend fails. */
-export async function getRequest(id: string): Promise<RequestDetail | "missing" | null> {
-  const result = await get<RequestDetail | { detail: unknown }>(
-    `/requests/${encodeURIComponent(id)}`,
-    [404, 422],
-  );
+/** Returns "missing" when there is no such record, and null when the backend fails. */
+async function getOne<T extends object>(path: string, id: string): Promise<T | "missing" | null> {
+  const result = await get<T | { detail: unknown }>(`${path}/${encodeURIComponent(id)}`, [
+    404, 422,
+  ]);
   return result && "detail" in result ? "missing" : result;
 }
+
+export const getRequest = (id: string) => getOne<RequestDetail>("/requests", id);
+
+export const getTrends = () => get<TrendOverview>("/dashboard/trends");
+
+export const getReports = () => get<ReportSummary[]>("/reports");
+
+export const getReport = (id: string) => getOne<ReportDetail>("/reports", id);
+
+export const getActions = (status: ApprovalStatus | null) =>
+  get<ActionItem[]>(`/actions${status ? `?approval_status=${status}` : ""}`);

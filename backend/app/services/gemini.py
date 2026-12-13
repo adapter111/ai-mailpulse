@@ -13,12 +13,14 @@ from pydantic import BaseModel, ValidationError
 
 from app.core.config import Settings
 from app.schemas.analysis import Classification
-from app.services.prompts import CLASSIFICATION_PROMPT
+from app.schemas.reports import ReportDraft
+from app.services.prompts import CLASSIFICATION_PROMPT, REPORT_PROMPT
 
 logger = logging.getLogger(__name__)
 
 MAX_OUTPUT_TOKENS = 8_192
 TIMEOUT_MS = 60_000
+REPORT_ATTEMPTS = 2
 
 
 class AIServiceError(Exception):
@@ -40,6 +42,12 @@ class Classifier(Protocol):
         ...
 
 
+class ReportWriter(Protocol):
+    model: str
+
+    def write_report(self, facts: str) -> ReportDraft: ...
+
+
 class _Item(Classification):
     id: int
 
@@ -48,7 +56,7 @@ class _Response(BaseModel):
     results: list[_Item]
 
 
-class GeminiClassifier:
+class GeminiClient:
     def __init__(self, settings: Settings) -> None:
         self.model = settings.gemini_model
         self._seconds_between_calls = 60 / settings.gemini_requests_per_minute
@@ -67,9 +75,21 @@ class GeminiClassifier:
             [{"id": number, "text": text} for number, text in enumerate(messages, start=1)],
             ensure_ascii=False,
         )
-        return parse_results(self._generate(prompt), len(messages))
+        return parse_results(
+            self._generate(prompt, CLASSIFICATION_PROMPT, _Response), len(messages)
+        )
 
-    def _generate(self, prompt: str) -> str | None:
+    def write_report(self, facts: str) -> ReportDraft:
+        for _ in range(REPORT_ATTEMPTS):
+            try:
+                return ReportDraft.model_validate_json(
+                    self._generate(facts, REPORT_PROMPT, ReportDraft) or ""
+                )
+            except ValidationError as error:
+                logger.warning("Rejected a Gemini report: %s problem(s)", error.error_count())
+        raise AIServiceError("Gemini didn't return a usable report. Try again.")
+
+    def _generate(self, prompt: str, instructions: str, schema: type[BaseModel]) -> str | None:
         time.sleep(max(0.0, self._next_call - time.monotonic()))
         self._next_call = time.monotonic() + self._seconds_between_calls
         try:
@@ -77,9 +97,9 @@ class GeminiClassifier:
                 model=self.model,
                 contents=prompt,
                 config=types.GenerateContentConfig(
-                    system_instruction=CLASSIFICATION_PROMPT,
+                    system_instruction=instructions,
                     response_mime_type="application/json",
-                    response_json_schema=_Response.model_json_schema(),
+                    response_json_schema=schema.model_json_schema(),
                     max_output_tokens=MAX_OUTPUT_TOKENS,
                 ),
             )

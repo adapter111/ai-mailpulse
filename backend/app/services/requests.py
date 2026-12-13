@@ -30,14 +30,15 @@ needs_review = and_(
 )
 
 
-def with_latest_analysis(query: Select, user: User) -> Select:
-    """Limit a query to the user's requests and join each one's latest analysis, if any."""
-    return (
+def with_latest_analysis(query: Select, user: User, import_id: int | None = None) -> Select:
+    """Limit a query to the user's requests, or to one import, and join each latest analysis."""
+    query = (
         query.select_from(CustomerRequest)
         .join(Import)
         .outerjoin(LatestAnalysis, LatestAnalysis.request_id == CustomerRequest.id)
         .where(Import.user_id == user.id)
     )
+    return query if import_id is None else query.where(Import.id == import_id)
 
 
 def list_requests(session: Session, user: User, filters: RequestFilters, page: int) -> RequestPage:

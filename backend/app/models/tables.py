@@ -133,9 +133,17 @@ class BusinessReport(CreatedAt, Base):
     import_id: Mapped[int] = mapped_column(ForeignKey("imports.id", ondelete="CASCADE"), index=True)
     title: Mapped[str] = mapped_column(String(255))
     executive_summary: Mapped[str] = mapped_column(Text)
-    report_content: Mapped[str] = mapped_column(Text)
+    # The written sections. Markdown and PDF files are made from this when downloaded.
+    report_content: Mapped[dict[str, Any]] = mapped_column(JSONB)
     # The Python-calculated figures the report was written from.
     statistics: Mapped[dict[str, Any]] = mapped_column(JSONB)
+
+    actions: Mapped[list[ActionItem]] = relationship(
+        back_populates="report",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="ActionItem.id",
+    )
 
 
 class ActionItem(CreatedAt, Base):
@@ -156,6 +164,8 @@ class ActionItem(CreatedAt, Base):
         enum_column(ApprovalStatus, "approval_status"),
         server_default=ApprovalStatus.PENDING.value,
     )
+
+    report: Mapped[BusinessReport] = relationship(back_populates="actions")
 
 
 class AuditLog(CreatedAt, Base):

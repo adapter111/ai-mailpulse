@@ -8,7 +8,7 @@ from app.core.database import get_engine
 from app.schemas.analysis import AnalysisOverview, AnalysisStart
 from app.services import analysis
 from app.services.analysis import AlreadyRunning, AnalysisRunner, SessionFactory
-from app.services.gemini import Classifier, GeminiClassifier
+from app.services.gemini import GeminiClient
 
 router = APIRouter(prefix="/analysis", tags=["analysis"])
 
@@ -22,16 +22,17 @@ def get_session_factory() -> SessionFactory:
     return lambda: Session(get_engine())
 
 
-def get_classifier(settings: SettingsDep) -> Classifier:
+def get_client(settings: SettingsDep) -> GeminiClient:
     if not settings.gemini_configured:
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE,
             "No Gemini key is set. Add GEMINI_API_KEY to .env, then restart the backend.",
         )
-    return GeminiClassifier(settings)
+    return GeminiClient(settings)
 
 
 RunnerDep = Annotated[AnalysisRunner, Depends(get_runner)]
+ClientDep = Annotated[GeminiClient, Depends(get_client)]
 
 
 @router.get("")
@@ -51,7 +52,7 @@ def start_analysis(
     user: CurrentUser,
     settings: SettingsDep,
     runner: RunnerDep,
-    classifier: Annotated[Classifier, Depends(get_classifier)],
+    client: ClientDep,
     session_factory: Annotated[SessionFactory, Depends(get_session_factory)],
 ) -> AnalysisOverview:
     """Start analyzing in the background: new requests first, then earlier failures."""
@@ -61,7 +62,7 @@ def start_analysis(
             status.HTTP_422_UNPROCESSABLE_CONTENT, "Every request has already been analyzed."
         )
     try:
-        runner.start(session_factory, classifier, request_ids)
+        runner.start(session_factory, client, request_ids)
     except AlreadyRunning:
         raise HTTPException(status.HTTP_409_CONFLICT, "An analysis is already running.") from None
     return analysis.get_overview(session, user, settings, runner.job)

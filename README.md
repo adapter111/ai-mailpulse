@@ -4,9 +4,10 @@ A full-stack app that turns a CSV of customer messages into classified requests,
 a business report, with a person approving what the AI suggests.
 
 **Status:** in development. You can import customer messages from CSV files, classify them with
-Gemini, see charts, and search and manage requests. Business reports come next.
+Gemini, see charts and trends, manage requests, create business reports (PDF or Markdown) and
+approve suggested actions. Reviewing and correcting AI results comes next.
 
-**Stack:** Next.js, TypeScript, Tailwind CSS and shadcn/ui · FastAPI, SQLAlchemy and Alembic ·
+**Stack:** Next.js, TypeScript, Tailwind CSS and shadcn/ui, Recharts · FastAPI, SQLAlchemy and Alembic ·
 PostgreSQL · Google Gemini
 
 ## Set up on a Mac

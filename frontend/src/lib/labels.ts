@@ -1,4 +1,11 @@
-import type { Category, Priority, RequestStatus, Sentiment } from "@/types/api";
+import type {
+  ApprovalStatus,
+  Category,
+  Priority,
+  RequestStatus,
+  Sentiment,
+  Trend,
+} from "@/types/api";
 
 export const categoryLabels: Record<Category, string> = {
   delivery: "Delivery",
@@ -40,3 +47,34 @@ const sentFormat = new Intl.DateTimeFormat("en", {
 
 export const formatSentAt = (value: string | null) =>
   value ? sentFormat.format(new Date(value)) : "Unknown";
+
+export const approvalLabels: Record<ApprovalStatus, string> = {
+  pending: "Waiting",
+  approved: "Approved",
+  rejected: "Rejected",
+};
+
+export function trendLabel({ kind, value }: Trend): string {
+  switch (kind) {
+    case "total":
+      return "All requests";
+    case "category":
+      return categoryLabels[value as Category];
+    case "priority":
+      return `${priorityLabels[value as Priority]} priority`;
+    case "sentiment":
+      return `${sentimentLabels[value as Sentiment]} sentiment`;
+  }
+}
+
+const createdFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
+
+export const formatCreatedAt = (value: string) => createdFormat.format(new Date(value));
+
+const dayFormat = new Intl.DateTimeFormat("en", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+
+export const formatDay = (value: string) => dayFormat.format(new Date(value));

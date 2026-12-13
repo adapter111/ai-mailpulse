@@ -4,11 +4,12 @@ from fastapi import APIRouter, Response, status
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.api import analysis, imports, requests
+from app.api import actions, analysis, imports, reports, requests
 from app.api.dependencies import CurrentUser, SessionDep, SettingsDep
 from app.schemas.dashboard import DashboardBreakdown, DashboardSummary
 from app.schemas.health import Health
-from app.services import dashboard
+from app.schemas.trends import TrendOverview
+from app.services import dashboard, trends
 
 logger = logging.getLogger(__name__)
 
@@ -16,6 +17,8 @@ router = APIRouter(prefix="/api")
 router.include_router(imports.router)
 router.include_router(analysis.router)
 router.include_router(requests.router)
+router.include_router(reports.router)
+router.include_router(actions.router)
 
 
 @router.get("/health", tags=["system"])
@@ -43,3 +46,9 @@ def dashboard_summary(session: SessionDep, user: CurrentUser) -> DashboardSummar
 def dashboard_breakdown(session: SessionDep, user: CurrentUser) -> DashboardBreakdown:
     """Number of requests by category, priority and sentiment, for the charts."""
     return dashboard.get_breakdown(session, user)
+
+
+@router.get("/dashboard/trends", tags=["dashboard"])
+def dashboard_trends(session: SessionDep, user: CurrentUser) -> TrendOverview:
+    """Requests per week, and the changes that are too large to be chance."""
+    return trends.get_trends(session, user)

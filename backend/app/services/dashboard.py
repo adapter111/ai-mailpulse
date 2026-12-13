@@ -30,19 +30,23 @@ def get_summary(session: Session, user: User) -> DashboardSummary:
     )
 
 
-def get_breakdown(session: Session, user: User) -> DashboardBreakdown:
-    categories = _count_by(session, user, CustomerRequest.category)
+def get_breakdown(session: Session, user: User, import_id: int | None = None) -> DashboardBreakdown:
+    categories = _count_by(session, user, import_id, CustomerRequest.category)
     return DashboardBreakdown(
         by_category=_shares(Category, categories),
-        by_priority=_shares(Priority, _count_by(session, user, CustomerRequest.priority)),
-        by_sentiment=_shares(Sentiment, _count_by(session, user, LatestAnalysis.sentiment)),
+        by_priority=_shares(
+            Priority, _count_by(session, user, import_id, CustomerRequest.priority)
+        ),
+        by_sentiment=_shares(
+            Sentiment, _count_by(session, user, import_id, LatestAnalysis.sentiment)
+        ),
         uncategorized=categories.get(None, 0),
     )
 
 
-def _count_by(session: Session, user: User, column: ColumnElement) -> dict:
+def _count_by(session: Session, user: User, import_id: int | None, column: ColumnElement) -> dict:
     rows = session.execute(
-        with_latest_analysis(select(column, func.count()), user).group_by(column)
+        with_latest_analysis(select(column, func.count()), user, import_id).group_by(column)
     )
     return {value: count for value, count in rows}
 

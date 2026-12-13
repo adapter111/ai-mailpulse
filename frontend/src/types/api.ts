@@ -126,3 +126,73 @@ export type RequestDetail = {
     created_at: string;
   } | null;
 };
+
+export type Trend = {
+  kind: "total" | "category" | "priority" | "sentiment";
+  value: string | null;
+  previous: number;
+  recent: number;
+  change_percent: number | null;
+  direction: "rising" | "falling";
+};
+
+export type TrendOverview = {
+  weeks: {
+    start: string;
+    end: string;
+    total: number;
+    by_category: Record<Category, number>;
+  }[];
+  period_weeks: number;
+  trends: Trend[];
+  analysis_complete: boolean;
+};
+
+export type ApprovalStatus = "pending" | "approved" | "rejected";
+
+export type ActionItem = {
+  id: number;
+  report_id: number;
+  title: string;
+  description: string;
+  priority: Priority;
+  source_data: {
+    category?: Category;
+    count?: number;
+    percent?: number;
+    trend?: Trend | null;
+  };
+  suggested_next_step: string;
+  approval_status: ApprovalStatus;
+  created_at: string;
+};
+
+export type ReportSummary = {
+  id: number;
+  title: string;
+  filename: string;
+  executive_summary: string;
+  created_at: string;
+};
+
+export type ReportDetail = ReportSummary & {
+  content: {
+    key_problems: { title: string; detail: string }[];
+    sentiment_overview: string;
+    trend_overview: string;
+    risks: string[];
+    recommendations: string[];
+  };
+  statistics: {
+    total_requests: number;
+    analyzed_requests: number;
+    open_requests: number;
+    needs_review: number;
+    first_date: string | null;
+    last_date: string | null;
+    period_weeks: number;
+    trends: Trend[];
+    unverified_numbers: string[];
+  };
+  actions: ActionItem[];
+};

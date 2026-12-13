@@ -9,8 +9,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { getImports } from "@/lib/api";
-
-const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
+import { formatCreatedAt } from "@/lib/labels";
 
 export async function ImportHistory() {
   const imports = await getImports();
@@ -46,7 +45,7 @@ export async function ImportHistory() {
                   <TableCell className="max-w-60 truncate font-medium" title={item.filename}>
                     {item.filename}
                   </TableCell>
-                  <TableCell>{dateFormat.format(new Date(item.created_at))}</TableCell>
+                  <TableCell>{formatCreatedAt(item.created_at)}</TableCell>
                   <TableCell className="text-right tabular-nums">{item.total_records}</TableCell>
                   <TableCell className="text-right tabular-nums">
                     {item.processed_records}
