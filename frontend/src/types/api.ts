@@ -207,7 +207,7 @@ export type TrendOverview = {
   analysis_complete: boolean;
 };
 
-export type ApprovalStatus = "pending" | "approved" | "rejected";
+export type ApprovalStatus = "pending" | "approved" | "done" | "rejected";
 
 export type ActionItem = {
   id: number;

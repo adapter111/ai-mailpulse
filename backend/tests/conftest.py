@@ -9,6 +9,7 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
+from google.genai.models import Models
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.orm import Session
 
@@ -23,6 +24,16 @@ from app.services.learning import Example
 from tests.test_gemini import VALID
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(autouse=True)
+def no_real_gemini(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests must never call Gemini, even if one forgets to use a stand-in."""
+
+    def refuse(*_, **__):
+        raise AssertionError("A test tried to call Gemini. Use a stand-in.")
+
+    monkeypatch.setattr(Models, "generate_content", refuse)
 
 
 @pytest.fixture(scope="session")

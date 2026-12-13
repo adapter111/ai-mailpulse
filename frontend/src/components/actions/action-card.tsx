@@ -44,7 +44,7 @@ export function ActionCard({ action }: { action: ActionItem }) {
         )}
       </CardContent>
       <CardFooter>
-        <ApprovalButtons id={action.id} status={action.approval_status} />
+        <ApprovalButtons id={action.id} status={action.approval_status} title={action.title} />
       </CardFooter>
     </Card>
   );

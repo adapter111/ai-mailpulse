@@ -28,7 +28,7 @@ Keep `data/sample_small.csv` for the live part. It has 10 messages and normally 
 | 8 | Open **Learning** | The correction is in the list, and the AI gets it as an example with the next analysis |
 | 9 | Go back to the **Dashboard** | Fewer requests **need a person** |
 | 10 | Open **Reports**, choose `sample_requests.csv` and click **Create report** | This takes one Gemini call. Download it as PDF |
-| 11 | Open **Actions** and approve one action | Nothing happens without approval |
+| 11 | Open **Actions**, approve one action, then mark it as **Done** | Nothing happens without approval |
 | 12 | Open the **Log** | It shows every decision made during the demo |
 
 ## If something goes wrong

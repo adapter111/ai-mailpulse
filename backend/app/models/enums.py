@@ -61,4 +61,6 @@ class ReviewStatus(StrEnum):
 class ApprovalStatus(StrEnum):
     PENDING = "pending"
     APPROVED = "approved"
+    # Approved, and a person confirmed that the work is finished.
+    DONE = "done"
     REJECTED = "rejected"

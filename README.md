@@ -19,7 +19,8 @@ AI suggests; a person decides.
 5. **Learn:** your corrections go along as examples with new analyses. The Learning page shows how often
    people agree with the AI, and lets you choose which corrections it gets.
 6. **Report:** creates a summary with problems, risks and recommendations, as PDF or Markdown.
-7. **Act:** suggested tasks wait on the Actions page until someone approves or rejects them.
+7. **Act:** suggested tasks wait on the Actions page until someone approves or rejects them. Approved
+   ones can be marked as done.
 
 An audit log records changes and decisions. Deleted imports, requests, reports and log entries stay
 in a bin for one day, where they can be restored or deleted for good. Requests, log entries and items

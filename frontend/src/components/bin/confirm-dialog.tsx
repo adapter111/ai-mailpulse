@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 
-/** A button that asks for confirmation before it deletes something. */
+/** A button that asks for confirmation before it does something. */
 export function ConfirmDialog({
   trigger,
   label,
@@ -20,6 +20,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmText,
+  confirmVariant = "destructive",
   onConfirm,
 }: {
   trigger: ReactElement;
@@ -30,6 +31,7 @@ export function ConfirmDialog({
   title: string;
   description: ReactNode;
   confirmText: string;
+  confirmVariant?: "default" | "destructive";
   /** Returns an error message, or null if it worked. */
   onConfirm: () => Promise<string | null>;
 }) {
@@ -68,7 +70,7 @@ export function ConfirmDialog({
           <AlertDialogClose render={<Button variant="outline" />} disabled={busy}>
             Cancel
           </AlertDialogClose>
-          <Button variant="destructive" disabled={busy} onClick={confirm}>
+          <Button variant={confirmVariant} disabled={busy} onClick={confirm}>
             {confirmText}
           </Button>
         </div>

@@ -25,8 +25,11 @@ def decide(
     session: SessionDep,
     user: CurrentUser,
 ) -> ActionRead:
-    """Approve or reject an action. The decision is recorded in the audit log."""
-    action = actions.decide(session, user, action_id, body.approval_status)
+    """Approve or reject an action, or mark an approved one as done. Recorded in the audit log."""
+    try:
+        action = actions.decide(session, user, action_id, body.approval_status)
+    except actions.NotAllowed as error:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error
     if action is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "This action doesn't exist.")
     return action

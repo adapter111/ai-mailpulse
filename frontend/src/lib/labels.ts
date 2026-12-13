@@ -63,6 +63,7 @@ export const formatSentDay = (value: string | null) => (value ? formatDay(value)
 export const approvalLabels: Record<ApprovalStatus, string> = {
   pending: "Waiting",
   approved: "Approved",
+  done: "Done",
   rejected: "Rejected",
 };
 

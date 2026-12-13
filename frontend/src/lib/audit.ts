@@ -66,6 +66,8 @@ export function describeEntry(entry: AuditEntry): string {
       return "Report created";
     case "approval_changed": {
       const status = entry.new_value?.approval_status as keyof typeof approvalLabels;
+      if (entry.old_value?.approval_status === "done") return "No longer marked as done";
+      if (status === "done") return "Marked as done";
       return status === "pending" ? "Decision taken back" : approvalLabels[status];
     }
     default:

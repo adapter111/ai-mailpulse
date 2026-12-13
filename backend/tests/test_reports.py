@@ -207,3 +207,42 @@ def test_unusable_report_is_tried_twice(monkeypatch):
     monkeypatch.setattr(client, "_generate", lambda *_: None)
     with pytest.raises(AIServiceError, match="usable report"):
         client.write_report("{}")
+
+
+def test_approved_actions_can_be_done(
+    client: TestClient, session: Session, writer: FakeWriter, import_: Import
+):
+    first, second = create(client, import_)["actions"]
+
+    def set_status(action: dict, status: str) -> int:
+        url = f"/api/actions/{action['id']}"
+        return client.patch(url, json={"approval_status": status}).status_code
+
+    def ids(status: str) -> list[int]:
+        actions = client.get("/api/actions", params={"approval_status": status}).json()
+        return [action["id"] for action in actions]
+
+    # It has to be approved first.
+    assert set_status(first, "done") == 409
+    assert set_status(second, "rejected") == 200
+    assert set_status(second, "done") == 409
+
+    assert set_status(first, "approved") == 200
+    assert set_status(first, "done") == 200
+    assert (ids("approved"), ids("done")) == ([], [first["id"]])
+    assert len(client.get("/api/actions").json()) == 2
+
+    # Taking it back makes it approved again.
+    assert set_status(first, "rejected") == 409
+    assert set_status(first, "approved") == 200
+    assert (ids("approved"), ids("done")) == ([first["id"]], [])
+    changes = session.scalars(
+        select(AuditLog)
+        .where(AuditLog.entity_type == "action", AuditLog.entity_id == first["id"])
+        .order_by(AuditLog.id)
+    )
+    assert [entry.new_value["approval_status"] for entry in changes] == [
+        "approved",
+        "done",
+        "approved",
+    ]
