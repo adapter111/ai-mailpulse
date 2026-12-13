@@ -1,15 +1,63 @@
 # AI Business Operations Assistant
 
-A full-stack app that turns a CSV of customer messages into classified requests, a dashboard and
-a business report, with a person approving what the AI suggests.
+Turns a CSV file of customer messages into sorted requests, a dashboard and a business report. The
+AI suggests; a person decides.
 
-**Status:** in development. You can import customer messages from CSV files, classify them with
-Gemini, see charts and trends, manage requests, create business reports (PDF or Markdown) and
-approve suggested actions. You can also accept or correct the AI's results, add notes, and see who
-changed what in the audit log. Final documentation and a demo come next.
+![Dashboard with request totals, a weekly chart, trends and breakdowns](screenshots/dashboard.png)
 
-**Stack:** Next.js, TypeScript, Tailwind CSS and shadcn/ui, Recharts · FastAPI, SQLAlchemy and Alembic ·
-PostgreSQL · Google Gemini
+## What it does
+
+1. **Import:** checks a CSV file, shows what will happen, and skips duplicates and empty messages.
+2. **Classify:** Google Gemini gives each message a category, priority, sentiment, summary and
+   suggested next step.
+3. **Explore:** charts, week-to-week trends, search and filters.
+4. **Review:** accept, correct or reject each AI result, change the status and add notes.
+5. **Report:** creates a summary with problems, risks and recommendations, as PDF or Markdown.
+6. **Act:** suggested tasks wait in the Action Center until someone approves or rejects them.
+
+An audit log records changes and decisions. The app has a light and a dark mode.
+
+| Reviewing a request | Business report |
+| --- | --- |
+| ![A request with its AI suggestion, notes and history](screenshots/request.png) | ![A report with a summary, key problems, trends and risks](screenshots/report.png) |
+| **Action Center** | **Dark mode** |
+| ![Suggested tasks waiting for approval](screenshots/action-center.png) | ![The dashboard in dark mode](screenshots/dashboard-dark.png) |
+
+## How it keeps the AI in check
+
+- **Python does the math.** Every figure, percentage and trend is calculated in code. Gemini only
+  writes the text, and the app warns if the text contains a number that isn't among the figures.
+- **Every answer is validated.** A result with a missing or unknown value is rejected and asked for
+  once more.
+- **People have the last word.** Critical and low-confidence results are flagged for review, and the
+  AI never overwrites a category or priority that a person set or accepted.
+- **Messages are treated as data.** The prompt tells the AI to ignore instructions inside them.
+- **The API key stays on the backend** and is never sent to the browser.
+
+On the 254 made-up sample requests, Gemini chose the intended category for 241 of the 246 that had
+one, and marked all 8 urgent messages as critical. Real messages are messier, so expect lower
+accuracy on them.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser --> Next["Next.js frontend"]
+    Next -->|/api| API["FastAPI backend"]
+    API --> DB[("PostgreSQL")]
+    API -->|messages and figures| Gemini["Google Gemini"]
+    Gemini -->|JSON, validated| API
+```
+
+| Part | Built with |
+| --- | --- |
+| Frontend | Next.js, TypeScript, Tailwind CSS, shadcn/ui, Recharts |
+| Backend | Python, FastAPI, Pydantic, SQLAlchemy, Alembic, pandas |
+| Database | PostgreSQL |
+| AI | Google Gemini, with structured JSON output |
+
+[docs/architecture.md](docs/architecture.md) explains the design and the reasons behind it.
+[docs/demo.md](docs/demo.md) is a five-minute walkthrough.
 
 ## Set up on a Mac
 
@@ -23,6 +71,8 @@ You need:
   open it and click **Initialize**. If you don't want PostgreSQL to start by itself, check the app's
   startup settings. You can also run the server without opening the app, using `pg_ctl`.
 - A [Gemini API key](https://aistudio.google.com/apikey)
+
+Start each step in the project folder.
 
 **1. Create the database.** Run this once. If `psql` isn't found and you use Postgres.app, replace
 `psql` with `/Applications/Postgres.app/Contents/Versions/latest/bin/psql`.
@@ -58,7 +108,7 @@ npm install
 
 ## Run it
 
-Start the backend and the frontend in two separate terminals:
+Start the backend and the frontend in two separate terminals, both from the project folder:
 
 ```bash
 cd backend
@@ -156,8 +206,8 @@ pytest
 
 On Windows, use `.venv\Scripts\activate` instead of the `source` line.
 
-Tests need PostgreSQL running. They use a separate database, `business_assistant_test`, and don't
-touch application data.
+The tests never call Gemini. They need PostgreSQL running and use a separate database, `business_assistant_test`, so they
+don't touch application data.
 
 ## Structure
 
@@ -171,8 +221,18 @@ backend/
   migrations/     database migrations
   tests/
 data/             sample CSV files
+docs/             architecture and demo walkthrough
+screenshots/
 frontend/
   src/app/        pages
   src/components/
   src/lib/        API client
 ```
+
+## Limits
+
+- There is no login. Everyone who can open the app shares one demo account, so run it only on your
+  own computer.
+- The backend must run as a single process, because the progress of an analysis is kept in memory.
+- CSV files must be UTF-8, at most 5 MB and 5,000 rows.
+- Dates must look like `2026-12-31` or `31.12.2026`. Others are left empty.

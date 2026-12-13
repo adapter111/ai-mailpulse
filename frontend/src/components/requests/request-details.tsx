@@ -1,4 +1,5 @@
 import { PriorityBadge, ReviewBadge } from "@/components/requests/badges";
+import { Note } from "@/components/requests/note";
 import { NoteForm } from "@/components/requests/note-form";
 import { ReviewControls } from "@/components/requests/review-controls";
 import { ValueSelect } from "@/components/requests/value-select";
@@ -135,11 +136,8 @@ export function RequestDetails({ request }: { request: RequestDetail }) {
           {notes.length > 0 && (
             <ul className="flex flex-col gap-4">
               {notes.map((note) => (
-                <li key={note.id} className="flex flex-col gap-1">
-                  <p className="text-xs text-muted-foreground">
-                    {formatCreatedAt(note.created_at)}
-                  </p>
-                  <p className="break-words whitespace-pre-wrap">{note.content}</p>
+                <li key={note.id}>
+                  <Note requestId={request.id} note={note} />
                 </li>
               ))}
             </ul>

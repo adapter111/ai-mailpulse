@@ -141,6 +141,8 @@ export type AuditPage = {
   pages: number;
 };
 
+export type RequestNote = { id: number; content: string; created_at: string };
+
 export type RequestDetail = {
   id: number;
   external_id: string | null;
@@ -154,7 +156,7 @@ export type RequestDetail = {
   filename: string;
   analysis: Analysis | null;
   earlier_analyses: Analysis[];
-  notes: { id: number; content: string; created_at: string }[];
+  notes: RequestNote[];
   history: AuditEntry[];
 };
 

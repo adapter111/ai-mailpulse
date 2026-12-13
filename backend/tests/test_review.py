@@ -124,6 +124,35 @@ def test_notes(client: TestClient, request_id: int):
         assert client.post(url, json={"content": content}).status_code == 422
 
 
+def test_edit_and_delete_notes(client: TestClient, request_id: int):
+    url = f"/api/requests/{request_id}/notes"
+    for content in ("first", "second"):
+        detail = client.post(url, json={"content": content}).json()
+    second, first = (note["id"] for note in detail["notes"])
+
+    for _ in range(2):
+        detail = client.patch(f"{url}/{first}", json={"content": " changed "}).json()
+    assert [note["content"] for note in detail["notes"]] == ["second", "changed"]
+    detail = client.delete(f"{url}/{second}").json()
+    assert [note["id"] for note in detail["notes"]] == [first]
+    # Saving the same text again isn't a change, and the log never holds the text itself.
+    assert events(detail) == ["note_deleted", "note_edited", "note_added", "note_added"]
+    assert all(entry["old_value"] is entry["new_value"] is None for entry in detail["history"])
+
+    assert client.patch(f"{url}/{first}", json={"content": " "}).status_code == 422
+    assert client.patch(f"{url}/{second}", json={"content": "x"}).status_code == 404
+    assert client.delete(f"{url}/{second}").status_code == 404
+
+
+def test_notes_belong_to_one_request(client: TestClient, session: Session, request_id: int):
+    (other,) = add_requests(session, "another message")
+    created = client.post(f"/api/requests/{request_id}/notes", json={"content": "mine"}).json()
+    wrong = f"/api/requests/{other.id}/notes/{created['notes'][0]['id']}"
+    assert client.patch(wrong, json={"content": "x"}).status_code == 404
+    assert client.delete(wrong).status_code == 404
+    assert get(client, request_id)["notes"] == created["notes"]
+
+
 def test_analyzing_again_keeps_history(
     client: TestClient,
     request_id: int,

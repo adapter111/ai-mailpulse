@@ -4,7 +4,7 @@
  */
 export async function sendChange(
   id: number,
-  method: "PATCH" | "POST",
+  method: "PATCH" | "POST" | "DELETE",
   path: string,
   body?: object,
 ): Promise<string | null> {

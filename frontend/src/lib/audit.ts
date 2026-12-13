@@ -43,6 +43,10 @@ export function describeEntry(entry: AuditEntry): string {
     }
     case "note_added":
       return "Note added";
+    case "note_edited":
+      return "Note edited";
+    case "note_deleted":
+      return "Note deleted";
     case "report_generated":
       return "Report created";
     case "approval_changed": {

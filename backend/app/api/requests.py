@@ -6,7 +6,7 @@ from app.api.analysis import ClientDep
 from app.api.dependencies import CurrentUser, SessionDep
 from app.models.enums import Category, Priority, RequestStatus, Sentiment
 from app.schemas.requests import (
-    NoteCreate,
+    NoteWrite,
     RequestDetail,
     RequestFilters,
     RequestPage,
@@ -20,6 +20,7 @@ router = APIRouter(prefix="/requests", tags=["requests"])
 
 MAX_ID = 2**31 - 1
 RequestId = Annotated[int, Path(gt=0, le=MAX_ID)]
+NoteId = Annotated[int, Path(gt=0, le=MAX_ID)]
 
 
 def get_filters(
@@ -43,6 +44,14 @@ def get_filters(
 def _found(request: RequestDetail | None) -> RequestDetail:
     if request is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "This request doesn't exist.")
+    return request
+
+
+def _note_found(request: RequestDetail | None) -> RequestDetail:
+    if request is None:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, "This note doesn't exist anymore. Reload the page."
+        )
     return request
 
 
@@ -86,9 +95,28 @@ def review_analysis(
 
 @router.post("/{request_id}/notes", status_code=status.HTTP_201_CREATED)
 def add_note(
-    request_id: RequestId, body: NoteCreate, session: SessionDep, user: CurrentUser
+    request_id: RequestId, body: NoteWrite, session: SessionDep, user: CurrentUser
 ) -> RequestDetail:
     return _found(requests.add_note(session, user, request_id, body.content))
+
+
+@router.patch("/{request_id}/notes/{note_id}")
+def edit_note(
+    request_id: RequestId,
+    note_id: NoteId,
+    body: NoteWrite,
+    session: SessionDep,
+    user: CurrentUser,
+) -> RequestDetail:
+    return _note_found(requests.edit_note(session, user, request_id, note_id, body.content))
+
+
+@router.delete("/{request_id}/notes/{note_id}")
+def delete_note(
+    request_id: RequestId, note_id: NoteId, session: SessionDep, user: CurrentUser
+) -> RequestDetail:
+    """Delete a note for good. Returns the request without it."""
+    return _note_found(requests.delete_note(session, user, request_id, note_id))
 
 
 @router.post("/{request_id}/analysis", status_code=status.HTTP_201_CREATED)

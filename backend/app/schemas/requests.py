@@ -109,7 +109,7 @@ class ReviewCreate(BaseModel):
     decision: Literal[ReviewStatus.ACCEPTED, ReviewStatus.REJECTED, ReviewStatus.PENDING]
 
 
-class NoteCreate(BaseModel):
+class NoteWrite(BaseModel):
     content: Annotated[
         str,
         StringConstraints(

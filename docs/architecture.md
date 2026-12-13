@@ -1,0 +1,100 @@
+# Architecture
+
+How the app is built, and why. For setup, see the [README](../README.md).
+
+## Overview
+
+```mermaid
+flowchart TD
+    CSV["CSV file"] --> Check["Check file, map columns, find duplicates"]
+    Check --> Requests[("requests")]
+    Requests --> Classify["Gemini: classify 10 messages per call"]
+    Classify --> Validate["Validate each result"]
+    Validate -->|valid| Analyses[("ai_analyses")]
+    Validate -->|invalid| Retry["Ask once more on its own, then mark as failed"]
+    Analyses --> Review["Person accepts, corrects or rejects"]
+    Analyses --> Stats["Python: totals, shares and trends"]
+    Stats --> Dashboard
+    Stats --> Report["Gemini: write the report text"]
+    Report --> Actions["Person approves or rejects actions"]
+    Review --> Audit[("audit_logs")]
+    Actions --> Audit
+```
+
+The browser only talks to the Next.js server, which passes `/api` on to FastAPI. Only the backend
+knows the database password and the Gemini key.
+
+## Backend
+
+| Folder | Responsibility |
+| --- | --- |
+| `app/api/` | HTTP endpoints. They check input and turn errors into status codes |
+| `app/services/` | All business logic |
+| `app/models/` | Database tables |
+| `app/schemas/` | Shapes of API input and output, and of the AI's answers |
+| `app/core/` | Settings and database connection |
+
+Only `app/services/gemini.py` calls Gemini, so changing the AI provider means changing that file.
+Both prompts are in `app/services/prompts.py`.
+
+## Frontend
+
+Pages load their data on the server and show a placeholder until it arrives. Parts that people click
+run in the browser, save through `/api`, then ask the server for fresh data. Nothing is calculated
+in the frontend.
+
+## Database
+
+```mermaid
+erDiagram
+    users ||--o{ imports : owns
+    imports ||--o{ requests : contains
+    requests ||--o{ ai_analyses : "has results"
+    requests ||--o{ request_notes : has
+    imports ||--o{ business_reports : "is described by"
+    business_reports ||--o{ action_items : suggests
+    users ||--o{ audit_logs : causes
+```
+
+- **`requests` holds the current category and priority. `ai_analyses` holds what the AI said.**
+  Correcting a value never hides the AI's original answer.
+- **Analyzing again adds a row** to `ai_analyses`, so earlier results stay available.
+- **`audit_logs` points to records by type and ID** instead of a foreign key, so one table covers
+  requests, reports and actions.
+
+## Working with the AI
+
+**Classification.** Messages go in batches of 10 to save calls. Each result is validated separately,
+so one bad answer doesn't spoil the other nine. Identical messages are sent only once.
+
+**Long runs.** An analysis runs in the background and saves after every batch. Stopping it, or
+reaching the API limit, loses nothing that was finished.
+
+**Reports.** Python calculates the figures first. Gemini receives those figures and up to 25 short
+summaries, most urgent first. Numbers in the text are then compared with the figures, and any that
+don't match are shown as a warning.
+
+**Trends.** The last four weeks are compared with the four before. A change counts only if it is too
+large to be ordinary variation: the difference must be at least twice the square root of the two
+counts added together. Going from 1 to 3 requests isn't a trend; going from 19 to 61 is.
+
+**Review.** The backend flags every critical or low-confidence result for a person, even if the AI
+says that isn't needed.
+
+## When something goes wrong
+
+| Problem | What happens |
+| --- | --- |
+| Unreadable CSV, missing column or wrong encoding | The file is refused with an explanation |
+| Empty message or duplicate row | The row is skipped and counted |
+| Missing API key | The app works, but AI features say what to set |
+| Gemini limit or outage | Up to 3 retries with growing waits, then the run stops and can be continued |
+| Invalid AI answer | One retry, then the request is marked as failed and can be tried again |
+| Two people change the same request | The changes are handled one after the other, each logged with the right old value |
+| Reviewing an outdated AI result | The review is refused, with a request to reload |
+| Backend or database not running | Pages load and say that data is unavailable |
+
+## Deliberately left out
+
+Login, several users and deployment aren't part of this version. Every record already belongs to a
+user, so login can be added without redesigning the tables.

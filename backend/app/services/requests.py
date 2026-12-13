@@ -183,6 +183,43 @@ def add_note(session: Session, user: User, request_id: int, content: str) -> Req
     return get_request(session, user, request_id)
 
 
+def edit_note(
+    session: Session, user: User, request_id: int, note_id: int, content: str
+) -> RequestDetail | None:
+    """Replace the text of a note. Returns None if there is no such request or note."""
+    note = _lock_note(session, user, request_id, note_id)
+    if note is None:
+        return None
+    if note.content != content:
+        note.content = content
+        audit.record(session, user.id, EntityType.REQUEST, request_id, "note_edited")
+    session.commit()
+    return get_request(session, user, request_id)
+
+
+def delete_note(
+    session: Session, user: User, request_id: int, note_id: int
+) -> RequestDetail | None:
+    """Delete a note for good. The audit log keeps that it happened, but not the text."""
+    note = _lock_note(session, user, request_id, note_id)
+    if note is None:
+        return None
+    session.delete(note)
+    audit.record(session, user.id, EntityType.REQUEST, request_id, "note_deleted")
+    session.commit()
+    return get_request(session, user, request_id)
+
+
+def _lock_note(session: Session, user: User, request_id: int, note_id: int) -> RequestNote | None:
+    if lock_request(session, user, request_id) is None:
+        return None
+    return session.scalar(
+        select(RequestNote)
+        .where(RequestNote.id == note_id, RequestNote.request_id == request_id)
+        .execution_options(populate_existing=True)
+    )
+
+
 def lock_request(session: Session, user: User, request_id: int) -> CustomerRequest | None:
     """Get a request for changing. Two changes at once must each log the right old value."""
     return session.scalar(
