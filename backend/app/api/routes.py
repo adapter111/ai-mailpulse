@@ -4,7 +4,7 @@ from fastapi import APIRouter, Response, status
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.api import actions, analysis, audit, imports, reports, requests
+from app.api import actions, analysis, audit, bin, imports, reports, requests
 from app.api.dependencies import CurrentUser, SessionDep, SettingsDep
 from app.schemas.dashboard import DashboardBreakdown, DashboardSummary
 from app.schemas.health import Health
@@ -20,6 +20,7 @@ router.include_router(requests.router)
 router.include_router(reports.router)
 router.include_router(actions.router)
 router.include_router(audit.router)
+router.include_router(bin.router)
 
 
 @router.get("/health", tags=["system"])

@@ -10,11 +10,12 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
-from app.models import AIAnalysis, AuditLog, CustomerRequest, Import, User
+from app.models import AIAnalysis, CustomerRequest, Import, User
 from app.models.enums import AnalysisStatus, ConfidenceLevel, Priority, ReviewStatus
 from app.schemas.analysis import AnalysisJob, AnalysisOverview, Classification
 from app.schemas.audit import EntityType
 from app.services import audit
+from app.services.bin import live_request
 from app.services.gemini import AIResult, AIServiceError, Classifier
 from app.services.requests import lock_request
 
@@ -100,7 +101,9 @@ def analyze_batch(
     """Analyze and save a few requests. Returns how many were completed and how many failed."""
     requests = session.scalars(
         select(CustomerRequest)
-        .where(CustomerRequest.id.in_(request_ids))
+        .join(Import)
+        # Skip what was deleted since the run started.
+        .where(CustomerRequest.id.in_(request_ids), live_request)
         .order_by(CustomerRequest.id)
     ).all()
 
@@ -144,7 +147,7 @@ def analyze_again(
     message = session.scalar(
         select(CustomerRequest.customer_message)
         .join(Import)
-        .where(CustomerRequest.id == request_id, Import.user_id == user_id)
+        .where(CustomerRequest.id == request_id, Import.user_id == user_id, live_request)
     )
     # Don't keep a database transaction open while waiting for the AI.
     session.commit()
@@ -158,7 +161,7 @@ def analyze_again(
     if request is None:
         return None
     old = {"category": request.category, "priority": request.priority}
-    for field in _find_replaceable_fields(session, request_id):
+    for field in _find_replaceable_fields(session, request):
         setattr(request, field, None)
     _save_result(session, request, classifier.model, result)
     audit.record(
@@ -174,21 +177,16 @@ def analyze_again(
     return request
 
 
-def _find_replaceable_fields(session: Session, request_id: int) -> set[str]:
+def _find_replaceable_fields(session: Session, request: CustomerRequest) -> set[str]:
     """Which of category and priority came from the AI and were never confirmed by a person."""
     reviews = set(
-        session.scalars(select(AIAnalysis.review_status).where(AIAnalysis.request_id == request_id))
+        session.scalars(select(AIAnalysis.review_status).where(AIAnalysis.request_id == request.id))
     )
     if not reviews or reviews & {ReviewStatus.ACCEPTED, ReviewStatus.MODIFIED}:
         return set()
-    changes = set(
-        session.scalars(
-            select(AuditLog.action).where(
-                AuditLog.entity_type == EntityType.REQUEST, AuditLog.entity_id == request_id
-            )
-        )
-    )
-    return {field for field in ("category", "priority") if f"{field}_changed" not in changes}
+    return {
+        field for field in ("category", "priority") if not getattr(request, f"{field}_confirmed")
+    }
 
 
 def select_request_ids(session: Session, user: User, limit: int | None) -> list[int]:
@@ -199,6 +197,7 @@ def select_request_ids(session: Session, user: User, limit: int | None) -> list[
             .join(Import)
             .where(
                 Import.user_id == user.id,
+                live_request,
                 CustomerRequest.analysis_status != AnalysisStatus.COMPLETED,
             )
             .order_by(CustomerRequest.analysis_status == AnalysisStatus.FAILED, CustomerRequest.id)
@@ -213,7 +212,7 @@ def get_overview(
     rows = session.execute(
         select(CustomerRequest.analysis_status, func.count())
         .join(Import)
-        .where(Import.user_id == user.id)
+        .where(Import.user_id == user.id, live_request)
         .group_by(CustomerRequest.analysis_status)
     )
     counts = {status: count for status, count in rows}

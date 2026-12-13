@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { DeleteButton } from "@/components/bin/delete-button";
 import { PageLinks } from "@/components/page-links";
 import { PriorityBadge, ReviewBadge } from "@/components/requests/badges";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
@@ -56,6 +57,9 @@ export async function RequestTable({ filters }: { filters: URLSearchParams }) {
               <TableHead>Sentiment</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Sent</TableHead>
+              <TableHead>
+                <span className="sr-only">Delete</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -83,6 +87,13 @@ export async function RequestTable({ filters }: { filters: URLSearchParams }) {
                 <TableCell>{item.sentiment ? sentimentLabels[item.sentiment] : "–"}</TableCell>
                 <TableCell>{statusLabels[item.status]}</TableCell>
                 <TableCell className="tabular-nums">{formatSentAt(item.submitted_at)}</TableCell>
+                <TableCell className="text-right">
+                  <DeleteButton
+                    kind="request"
+                    id={item.id}
+                    name={item.external_id ?? item.summary ?? item.customer_message}
+                  />
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

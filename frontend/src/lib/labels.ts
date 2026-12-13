@@ -1,5 +1,6 @@
 import type {
   ApprovalStatus,
+  BinKind,
   Category,
   EntityType,
   Priority,
@@ -64,9 +65,17 @@ export const reviewLabels: Record<ReviewStatus, string> = {
 };
 
 export const entityLabels: Record<EntityType, string> = {
+  import: "Import",
   request: "Request",
   report: "Report",
   action: "Action",
+};
+
+export const binLabels: Record<BinKind, string> = {
+  import: "Import",
+  request: "Request",
+  report: "Report",
+  log: "Log entry",
 };
 
 export function trendLabel({ kind, value }: Trend): string {

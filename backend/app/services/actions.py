@@ -5,6 +5,7 @@ from app.models import ActionItem, BusinessReport, Import, User
 from app.models.enums import ApprovalStatus
 from app.schemas.audit import EntityType
 from app.services import audit
+from app.services.bin import live_report
 
 LIST_LIMIT = 200
 
@@ -51,4 +52,9 @@ def decide(
 
 
 def _user_actions(user: User) -> Select:
-    return select(ActionItem).join(BusinessReport).join(Import).where(Import.user_id == user.id)
+    return (
+        select(ActionItem)
+        .join(BusinessReport)
+        .join(Import)
+        .where(Import.user_id == user.id, live_report)
+    )

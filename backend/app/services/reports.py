@@ -17,6 +17,7 @@ from app.schemas.reports import (
     ReportStatistics,
 )
 from app.services import audit
+from app.services.bin import live_report
 from app.services.dashboard import OPEN_STATUSES, get_breakdown
 from app.services.gemini import ReportWriter
 from app.services.requests import LatestAnalysis, needs_review, with_latest_analysis
@@ -35,7 +36,9 @@ def create_report(
 ) -> ReportRead | None:
     """Write a report about one import. Returns None if there is no such import."""
     filename = session.scalar(
-        select(Import.filename).where(Import.id == import_id, Import.user_id == user.id)
+        select(Import.filename).where(
+            Import.id == import_id, Import.user_id == user.id, Import.deleted_at.is_(None)
+        )
     )
     if filename is None:
         return None
@@ -133,7 +136,7 @@ def _user_reports(user: User) -> Select:
     return (
         select(BusinessReport, Import.filename)
         .join(Import, BusinessReport.import_id == Import.id)
-        .where(Import.user_id == user.id)
+        .where(Import.user_id == user.id, live_report)
     )
 
 

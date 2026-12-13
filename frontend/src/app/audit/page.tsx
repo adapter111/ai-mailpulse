@@ -10,6 +10,7 @@ export const metadata: Metadata = { title: "Audit log · AI Business Operations 
 
 const tabs = [
   { type: null, label: "All" },
+  { type: "import", label: "Imports" },
   { type: "request", label: "Requests" },
   { type: "report", label: "Reports" },
   { type: "action", label: "Actions" },

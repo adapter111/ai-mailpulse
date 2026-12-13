@@ -126,12 +126,24 @@ export type AuditEntry = {
   created_at: string;
 };
 
-export type EntityType = "request" | "report" | "action";
+export type EntityType = "import" | "request" | "report" | "action";
 
 export type AuditListItem = AuditEntry & {
   entity_type: EntityType;
   entity_id: number;
   entity_name: string | null;
+  entity_exists: boolean;
+};
+
+export type BinKind = "import" | "request" | "report" | "log";
+
+export type BinItem = {
+  kind: BinKind;
+  id: number;
+  name: string | null;
+  entry: AuditListItem | null;
+  deleted_at: string;
+  expires_at: string;
 };
 
 export type AuditPage = {

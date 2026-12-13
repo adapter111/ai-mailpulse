@@ -7,6 +7,7 @@ import {
   Inbox,
   LayoutDashboard,
   Sparkles,
+  Trash2,
   Upload,
 } from "lucide-react";
 import Link from "next/link";
@@ -23,6 +24,7 @@ const pages = [
   { label: "Reports", icon: FileText, href: "/reports" },
   { label: "Action Center", icon: ClipboardCheck, href: "/actions" },
   { label: "Audit log", icon: History, href: "/audit" },
+  { label: "Bin", icon: Trash2, href: "/bin" },
 ];
 
 const itemClass = "flex shrink-0 items-center gap-2.5 rounded-md px-3 py-2 text-sm";

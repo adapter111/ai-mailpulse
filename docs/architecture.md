@@ -62,6 +62,19 @@ erDiagram
 - **`audit_logs` points to records by type and ID** instead of a foreign key, so one table covers
   requests, reports and actions.
 
+### Deleting and the bin
+
+Deleting sets `deleted_at` on the record, and every query leaves such records out. The backend
+deletes them for good after one day, along with everything that belongs to them.
+
+- **Deleting an import** hides its requests and reports without marking them. Restoring it brings
+  back exactly what it held before.
+- **A deleted file can be imported again.** Restoring the old import afterwards gives you both
+  copies.
+- **Log entries can be deleted too**, and that isn't logged. The audit log is therefore a record for
+  the team, not proof against tampering.
+- **Notes don't go to the bin.** They are deleted for good after confirming.
+
 ## Working with the AI
 
 **Classification.** Messages go in batches of 10 to save calls. Each result is validated separately,

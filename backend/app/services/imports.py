@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.models import CustomerRequest, Import, User
 from app.models.enums import ImportStatus
 from app.schemas.imports import ColumnMapping, ImportCheck, ImportPreview, RowIssue
+from app.services.bin import live_request
 from app.services.csv_import import (
     CheckedRows,
     CsvError,
@@ -85,7 +86,7 @@ def create_import(
 def list_imports(session: Session, user: User) -> list[Import]:
     query = (
         select(Import)
-        .where(Import.user_id == user.id)
+        .where(Import.user_id == user.id, Import.deleted_at.is_(None))
         .order_by(Import.id.desc())
         .limit(HISTORY_LIMIT)
     )
@@ -116,6 +117,8 @@ def _existing_keys(session: Session, user: User, rows: list[Row]) -> set[tuple]:
         .join(Import)
         .where(
             Import.user_id == user.id,
+            # A deleted file can be imported again.
+            live_request,
             CustomerRequest.content_hash.in_({row.content_hash for row in rows}),
         )
     )

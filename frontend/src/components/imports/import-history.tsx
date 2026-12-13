@@ -1,3 +1,4 @@
+import { DeleteButton } from "@/components/bin/delete-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -37,6 +38,9 @@ export async function ImportHistory() {
                 <TableHead className="text-right">Imported</TableHead>
                 <TableHead className="text-right">Duplicates</TableHead>
                 <TableHead className="text-right">Rejected</TableHead>
+                <TableHead>
+                  <span className="sr-only">Delete</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -54,6 +58,9 @@ export async function ImportHistory() {
                     {item.duplicate_records}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{item.failed_records}</TableCell>
+                  <TableCell className="text-right">
+                    <DeleteButton kind="import" id={item.id} name={item.filename} />
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

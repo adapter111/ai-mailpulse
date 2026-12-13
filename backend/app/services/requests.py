@@ -19,6 +19,7 @@ from app.schemas.requests import (
     ReviewCreate,
 )
 from app.services import audit
+from app.services.bin import live_request
 
 PAGE_SIZE = 25
 
@@ -47,7 +48,7 @@ def with_latest_analysis(query: Select, user: User, import_id: int | None = None
         query.select_from(CustomerRequest)
         .join(Import)
         .outerjoin(LatestAnalysis, LatestAnalysis.request_id == CustomerRequest.id)
-        .where(Import.user_id == user.id)
+        .where(Import.user_id == user.id, live_request)
     )
     return query if import_id is None else query.where(Import.id == import_id)
 
@@ -225,7 +226,7 @@ def lock_request(session: Session, user: User, request_id: int) -> CustomerReque
     return session.scalar(
         select(CustomerRequest)
         .join(Import)
-        .where(CustomerRequest.id == request_id, Import.user_id == user.id)
+        .where(CustomerRequest.id == request_id, Import.user_id == user.id, live_request)
         .with_for_update(of=CustomerRequest)
         .execution_options(populate_existing=True)
     )
@@ -259,6 +260,8 @@ def _set_values(
                 new={field: value},
             )
             setattr(request, field, value)
+            if field in ("category", "priority"):
+                setattr(request, f"{field}_confirmed", True)
             changed.add(field)
     return changed
 

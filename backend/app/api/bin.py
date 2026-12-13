@@ -1,0 +1,35 @@
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Path, status
+
+from app.api.dependencies import CurrentUser, SessionDep
+from app.schemas.bin import BinItem, BinKind
+from app.services import bin as bin_service
+
+router = APIRouter(prefix="/bin", tags=["bin"])
+
+RecordId = Annotated[int, Path(gt=0, le=2**31 - 1)]
+
+
+@router.get("")
+def list_items(session: SessionDep, user: CurrentUser) -> list[BinItem]:
+    """Everything deleted in the last day, most recent first."""
+    return bin_service.list_items(session, user)
+
+
+@router.post("/{kind}/{record_id}", status_code=status.HTTP_204_NO_CONTENT)
+def move_to_bin(kind: BinKind, record_id: RecordId, session: SessionDep, user: CurrentUser) -> None:
+    """Delete a record. It can be restored for one day."""
+    if not bin_service.move_to_bin(session, user, kind, record_id):
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, "This doesn't exist anymore. Reload the page."
+        )
+
+
+@router.post("/{kind}/{record_id}/restore", status_code=status.HTTP_204_NO_CONTENT)
+def restore(kind: BinKind, record_id: RecordId, session: SessionDep, user: CurrentUser) -> None:
+    """Take a record out of the bin again."""
+    if not bin_service.restore(session, user, kind, record_id):
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, "This isn't in the bin anymore. Reload the page."
+        )

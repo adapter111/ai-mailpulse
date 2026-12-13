@@ -1,6 +1,14 @@
 import Link from "next/link";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DeleteButton } from "@/components/bin/delete-button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { getReports } from "@/lib/api";
 import { formatCreatedAt } from "@/lib/labels";
 
@@ -37,6 +45,13 @@ export async function ReportList() {
                 </Link>
               </CardTitle>
               <CardDescription>{formatCreatedAt(report.created_at)}</CardDescription>
+              <CardAction>
+                <DeleteButton
+                  kind="report"
+                  id={report.id}
+                  name={`${report.title}, ${formatCreatedAt(report.created_at)}`}
+                />
+              </CardAction>
             </CardHeader>
             <CardContent className="line-clamp-3">{report.executive_summary}</CardContent>
           </Card>

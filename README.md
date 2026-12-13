@@ -15,7 +15,8 @@ AI suggests; a person decides.
 5. **Report:** creates a summary with problems, risks and recommendations, as PDF or Markdown.
 6. **Act:** suggested tasks wait in the Action Center until someone approves or rejects them.
 
-An audit log records changes and decisions. The app has a light and a dark mode.
+An audit log records changes and decisions. Deleted imports, requests, reports and log entries stay
+in a bin for one day, where they can be restored. The app has a light and a dark mode.
 
 | Reviewing a request | Business report |
 | --- | --- |
@@ -195,6 +196,24 @@ uvicorn app.main:app --reload
 cd frontend
 npm run dev
 ```
+
+## Update to a newer version
+
+After downloading new code, stop the backend and the frontend. Then run these in the project folder:
+
+```bash
+cd backend
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+alembic upgrade head
+```
+
+```bash
+cd frontend
+npm install
+```
+
+On Windows, use `.venv\Scripts\activate` instead of the `source` line.
 
 ## Run the tests
 

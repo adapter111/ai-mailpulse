@@ -1,6 +1,7 @@
 import { Download, TriangleAlert } from "lucide-react";
 
 import { ActionCard } from "@/components/actions/action-card";
+import { DeleteButton } from "@/components/bin/delete-button";
 import { TrendList } from "@/components/dashboard/trend-list";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
@@ -49,7 +50,7 @@ export function ReportView({ report }: { report: ReportDetail }) {
             Created {formatCreatedAt(report.created_at)}.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {(["pdf", "md"] as const).map((format) => (
             <a
               key={format}
@@ -61,6 +62,7 @@ export function ReportView({ report }: { report: ReportDetail }) {
               {format === "pdf" ? "PDF" : "Markdown"}
             </a>
           ))}
+          <DeleteButton kind="report" id={report.id} name={report.title} redirectTo="/reports" />
         </div>
       </header>
 

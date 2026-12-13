@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict
 
 
 class EntityType(StrEnum):
+    IMPORT = "import"
     REQUEST = "request"
     REPORT = "report"
     ACTION = "action"
@@ -24,8 +25,10 @@ class AuditEntry(BaseModel):
 class AuditListItem(AuditEntry):
     entity_type: EntityType
     entity_id: int
-    # What the record is called now. Empty if it was deleted or has no name.
+    # What the record is called. Empty if it has no name or was deleted for good.
     entity_name: str | None
+    # False if the record was deleted, even if it is still in the bin.
+    entity_exists: bool
 
 
 class AuditPage(BaseModel):

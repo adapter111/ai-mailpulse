@@ -23,7 +23,9 @@ def get_summary(session: Session, user: User) -> DashboardSummary:
         )
     ).one()
     imports = session.scalar(
-        select(func.count()).select_from(Import).where(Import.user_id == user.id)
+        select(func.count())
+        .select_from(Import)
+        .where(Import.user_id == user.id, Import.deleted_at.is_(None))
     )
     return DashboardSummary(
         total_requests=total, open_requests=open_, needs_review=review, total_imports=imports

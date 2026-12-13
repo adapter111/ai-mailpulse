@@ -22,6 +22,12 @@ class CreatedAt:
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
+class Deletable:
+    """Set when the record is in the bin. See `app/services/bin.py`."""
+
+    deleted_at: Mapped[datetime | None]
+
+
 def enum_column(enum: type[StrEnum], name: str) -> Enum:
     """Store enum values as text with a CHECK constraint, which is easier to migrate
     than a native PostgreSQL enum."""

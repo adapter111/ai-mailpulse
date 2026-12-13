@@ -5,7 +5,7 @@ from sqlalchemy import ForeignKey, Index, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base, CreatedAt, enum_column
+from app.models.base import Base, CreatedAt, Deletable, enum_column
 from app.models.enums import (
     AnalysisStatus,
     ApprovalStatus,
@@ -28,7 +28,7 @@ class User(CreatedAt, Base):
     password_hash: Mapped[str | None] = mapped_column(String(255))
 
 
-class Import(CreatedAt, Base):
+class Import(CreatedAt, Deletable, Base):
     __tablename__ = "imports"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -47,7 +47,7 @@ class Import(CreatedAt, Base):
     )
 
 
-class CustomerRequest(CreatedAt, Base):
+class CustomerRequest(CreatedAt, Deletable, Base):
     """A customer message. Category and priority are the current values a person can edit;
     what the AI originally suggested stays in `ai_analyses`."""
 
@@ -61,6 +61,9 @@ class CustomerRequest(CreatedAt, Base):
     content_hash: Mapped[str] = mapped_column(String(64), index=True)
     category: Mapped[Category | None] = mapped_column(enum_column(Category, "category"), index=True)
     priority: Mapped[Priority | None] = mapped_column(enum_column(Priority, "priority"), index=True)
+    # Whether a person chose the value, so that a new analysis doesn't replace it.
+    category_confirmed: Mapped[bool] = mapped_column(server_default="false")
+    priority_confirmed: Mapped[bool] = mapped_column(server_default="false")
     status: Mapped[RequestStatus] = mapped_column(
         enum_column(RequestStatus, "status"),
         server_default=RequestStatus.NEW.value,
@@ -126,7 +129,7 @@ class AIAnalysis(CreatedAt, Base):
     request: Mapped[CustomerRequest] = relationship(back_populates="analyses")
 
 
-class BusinessReport(CreatedAt, Base):
+class BusinessReport(CreatedAt, Deletable, Base):
     __tablename__ = "business_reports"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -168,7 +171,7 @@ class ActionItem(CreatedAt, Base):
     report: Mapped[BusinessReport] = relationship(back_populates="actions")
 
 
-class AuditLog(CreatedAt, Base):
+class AuditLog(CreatedAt, Deletable, Base):
     """Who changed what. Rows point at a record by type and id rather than by foreign key,
     so the log survives deletion and can cover requests, reports and actions alike."""
 

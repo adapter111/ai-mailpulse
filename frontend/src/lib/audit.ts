@@ -1,11 +1,12 @@
 import {
   approvalLabels,
   categoryLabels,
+  entityLabels,
   priorityLabels,
   reviewLabels,
   statusLabels,
 } from "@/lib/labels";
-import type { AuditEntry } from "@/types/api";
+import type { AuditEntry, AuditListItem } from "@/types/api";
 
 const fields = {
   status: { label: "Status", options: statusLabels },
@@ -21,6 +22,10 @@ function describeValue(entry: AuditEntry, field: keyof typeof fields): string {
   const after = name(entry.new_value?.[field]);
   return before ? `${label} changed from ${before} to ${after}` : `${label} set to ${after}`;
 }
+
+/** Names the record that an entry is about, such as "Request REQ-1001". */
+export const nameEntry = (entry: AuditListItem) =>
+  `${entityLabels[entry.entity_type]} ${entry.entity_name ?? entry.entity_id}`;
 
 /** Says in plain words what an audit log entry records. */
 export function describeEntry(entry: AuditEntry): string {
@@ -47,6 +52,10 @@ export function describeEntry(entry: AuditEntry): string {
       return "Note edited";
     case "note_deleted":
       return "Note deleted";
+    case "deleted":
+      return "Moved to the bin";
+    case "restored":
+      return "Restored from the bin";
     case "report_generated":
       return "Report created";
     case "approval_changed": {

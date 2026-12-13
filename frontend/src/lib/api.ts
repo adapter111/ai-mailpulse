@@ -5,6 +5,7 @@ import type {
   AnalysisOverview,
   ApprovalStatus,
   AuditPage,
+  BinItem,
   DashboardBreakdown,
   DashboardSummary,
   Health,
@@ -71,3 +72,5 @@ export const getActions = (status: ApprovalStatus | null) =>
   get<ActionItem[]>(`/actions${status ? `?approval_status=${status}` : ""}`);
 
 export const getAudit = (query: string) => get<AuditPage>(`/audit?${query}`);
+
+export const getBin = () => get<BinItem[]>("/bin");

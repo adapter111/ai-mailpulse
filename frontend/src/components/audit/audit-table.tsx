@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { DeleteButton } from "@/components/bin/delete-button";
 import { PageLinks } from "@/components/page-links";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import {
@@ -11,12 +12,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { getAudit } from "@/lib/api";
-import { describeEntry } from "@/lib/audit";
+import { describeEntry, nameEntry } from "@/lib/audit";
 import { entityLabels, formatCreatedAt } from "@/lib/labels";
 import type { AuditListItem } from "@/types/api";
 
-const pageOf = (entry: AuditListItem) =>
-  entry.entity_type === "action" ? "/actions" : `/${entry.entity_type}s/${entry.entity_id}`;
+function pageOf({ entity_type: type, entity_id: id }: AuditListItem) {
+  if (type === "action") return "/actions";
+  return type === "import" ? "/imports" : `/${type}s/${id}`;
+}
 
 export async function AuditTable({ filters }: { filters: URLSearchParams }) {
   const data = await getAudit(filters.toString());
@@ -47,6 +50,9 @@ export async function AuditTable({ filters }: { filters: URLSearchParams }) {
               <TableHead>Time</TableHead>
               <TableHead>Record</TableHead>
               <TableHead>What happened</TableHead>
+              <TableHead>
+                <span className="sr-only">Delete</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -55,14 +61,27 @@ export async function AuditTable({ filters }: { filters: URLSearchParams }) {
                 <TableCell className="tabular-nums">{formatCreatedAt(entry.created_at)}</TableCell>
                 <TableCell className="max-w-72 min-w-40 whitespace-normal">
                   <span className="text-muted-foreground">{entityLabels[entry.entity_type]}</span>{" "}
-                  <Link
-                    href={pageOf(entry)}
-                    className="break-words underline-offset-4 hover:underline"
-                  >
-                    {entry.entity_name ?? entry.entity_id}
-                  </Link>
+                  {entry.entity_exists ? (
+                    <Link
+                      href={pageOf(entry)}
+                      className="break-words underline-offset-4 hover:underline"
+                    >
+                      {entry.entity_name ?? entry.entity_id}
+                    </Link>
+                  ) : (
+                    <span className="break-words">
+                      {entry.entity_name ?? entry.entity_id} (deleted)
+                    </span>
+                  )}
                 </TableCell>
                 <TableCell className="min-w-48 whitespace-normal">{describeEntry(entry)}</TableCell>
+                <TableCell className="text-right">
+                  <DeleteButton
+                    kind="log"
+                    id={entry.id}
+                    name={`${nameEntry(entry)}: ${describeEntry(entry)}`}
+                  />
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

@@ -1,3 +1,4 @@
+import { DeleteButton } from "@/components/bin/delete-button";
 import { PriorityBadge, ReviewBadge } from "@/components/requests/badges";
 import { Note } from "@/components/requests/note";
 import { NoteForm } from "@/components/requests/note-form";
@@ -53,13 +54,15 @@ function AnalysisFields({ analysis }: { analysis: Analysis }) {
 
 export function RequestDetails({ request }: { request: RequestDetail }) {
   const { analysis, earlier_analyses: earlier, notes, history } = request;
+  const name = request.external_id ?? `Request ${request.id}`;
 
   return (
     <>
       <header className="flex flex-col gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight break-all">
-          {request.external_id ?? `Request ${request.id}`}
-        </h1>
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight break-all">{name}</h1>
+          <DeleteButton kind="request" id={request.id} name={name} redirectTo="/requests" />
+        </div>
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           <ValueSelect id={request.id} field="status" value={request.status} />
           <ValueSelect id={request.id} field="category" value={request.category} />
