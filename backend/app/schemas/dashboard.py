@@ -18,10 +18,12 @@ class Share[T](BaseModel):
 
 
 class DashboardBreakdown(BaseModel):
-    """Every possible value is listed, including those with no requests."""
+    """Every possible value is listed, including those with no requests, except for languages."""
 
     by_category: list[Share[Category]]
     by_priority: list[Share[Priority]]
     by_sentiment: list[Share[Sentiment]]
+    # Only languages that occur, most frequent first.
+    by_language: list[Share[str]]
     # Requests left out of the charts because they have no category yet.
     uncategorized: int

@@ -81,6 +81,10 @@ everything that belongs to them.
 **Classification.** Messages go in batches of 10 to save calls. Each result is validated separately,
 so one bad answer doesn't spoil the other nine. Identical messages are sent only once.
 
+**Languages.** The AI also returns each message's language and an English translation. Summaries and
+reports are always in English, so the rest of the app doesn't depend on the customer's language. An
+unusable language code becomes "unknown" instead of failing the whole result.
+
 **Long runs.** An analysis runs in the background and saves after every batch. Stopping it, or
 reaching the API limit, loses nothing that was finished.
 

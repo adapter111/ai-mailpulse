@@ -15,6 +15,8 @@ VALID = {
     "requires_human_review": False,
     "confidence_level": "high",
     "reasoning": "The customer reports a late parcel",
+    "language": "en",
+    "translation": None,
 }
 
 
@@ -73,3 +75,22 @@ def test_failures_are_explained(monkeypatch, error: Exception, explanation: str)
     monkeypatch.setattr(classifier._client.models, "generate_content", fail)
     with pytest.raises(AIServiceError, match=explanation):
         classifier.classify(["Hello"])
+
+
+@pytest.mark.parametrize(
+    ("returned", "language"),
+    [("pl", "pl"), (" PT-br ", "pt"), ("Polish", "und"), ("", "und"), (None, "und"), (7, "und")],
+)
+def test_unusual_language_codes_do_not_lose_the_result(returned, language: str):
+    (result,) = parse_results(answer({"id": 1, **VALID, "language": returned}), 1)
+    assert result.classification.language == language
+
+
+@pytest.mark.parametrize(
+    ("language", "returned", "kept"),
+    [("pl", " Hello ", "Hello"), ("pl", "  ", None), ("pl", None, None), ("en", "Hello", None)],
+)
+def test_translation_is_kept_only_when_useful(language: str, returned, kept):
+    item = {"id": 1, **VALID, "language": language, "translation": returned}
+    (result,) = parse_results(answer(item), 1)
+    assert result.classification.translation == kept

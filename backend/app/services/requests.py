@@ -76,6 +76,7 @@ def list_requests(session: Session, user: User, filters: RequestFilters, page: i
                 customer_message=request.customer_message,
                 summary=analysis.summary if analysis else None,
                 sentiment=analysis.sentiment if analysis else None,
+                language=analysis.language if analysis else None,
                 needs_review=review,
                 category=request.category,
                 priority=request.priority,
@@ -297,6 +298,7 @@ def _conditions(filters: RequestFilters) -> list:
                         CustomerRequest.customer_message,
                         CustomerRequest.external_id,
                         LatestAnalysis.summary,
+                        LatestAnalysis.translation,
                     )
                 )
             )
@@ -306,6 +308,7 @@ def _conditions(filters: RequestFilters) -> list:
         (CustomerRequest.priority, filters.priority),
         (CustomerRequest.status, filters.status),
         (LatestAnalysis.sentiment, filters.sentiment),
+        (LatestAnalysis.language, filters.language),
     ):
         if value is not None:
             conditions.append(column == value)

@@ -22,6 +22,10 @@ export function cleanFilters(params: SearchParams): URLSearchParams {
       clean.set(key, value);
     }
   }
+  // Any language can occur, so there is no list to check against.
+  if (typeof params.language === "string" && /^[a-z]{2,3}$/.test(params.language)) {
+    clean.set("language", params.language);
+  }
   if (params.needs_review === "true") clean.set("needs_review", "true");
   const page = Number(params.page);
   if (Number.isInteger(page) && page > 1 && page <= 1_000_000) clean.set("page", String(page));

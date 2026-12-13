@@ -1,4 +1,4 @@
-from enum import StrEnum
+from collections.abc import Iterable
 
 from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.orm import Session
@@ -34,6 +34,7 @@ def get_summary(session: Session, user: User) -> DashboardSummary:
 
 def get_breakdown(session: Session, user: User, import_id: int | None = None) -> DashboardBreakdown:
     categories = _count_by(session, user, import_id, CustomerRequest.category)
+    languages = _count_by(session, user, import_id, LatestAnalysis.language)
     return DashboardBreakdown(
         by_category=_shares(Category, categories),
         by_priority=_shares(
@@ -41,6 +42,9 @@ def get_breakdown(session: Session, user: User, import_id: int | None = None) ->
         ),
         by_sentiment=_shares(
             Sentiment, _count_by(session, user, import_id, LatestAnalysis.sentiment)
+        ),
+        by_language=_shares(
+            sorted(filter(None, languages), key=lambda code: (-languages[code], code)), languages
         ),
         uncategorized=categories.get(None, 0),
     )
@@ -53,7 +57,8 @@ def _count_by(session: Session, user: User, import_id: int | None, column: Colum
     return {value: count for value, count in rows}
 
 
-def _shares[T: StrEnum](values: type[T], counts: dict[T | None, int]) -> list[Share[T]]:
+def _shares[T: str](values: Iterable[T], counts: dict[T | None, int]) -> list[Share[T]]:
+    values = list(values)
     total = sum(counts.get(value, 0) for value in values)
     return [
         Share(

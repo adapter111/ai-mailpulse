@@ -18,6 +18,7 @@ import {
   categoryLabels,
   formatCreatedAt,
   formatSentAt,
+  languageLabel,
   reviewLabels,
   sentimentLabels,
 } from "@/lib/labels";
@@ -75,10 +76,22 @@ export function RequestDetails({ request }: { request: RequestDetail }) {
           <CardTitle>Customer message</CardTitle>
           <CardDescription>
             Sent: {formatSentAt(request.submitted_at)}. Imported from {request.filename}.
+            {analysis?.language && ` Language: ${languageLabel(analysis.language)}.`}
           </CardDescription>
         </CardHeader>
-        <CardContent className="text-base break-words whitespace-pre-wrap">
-          {request.customer_message}
+        <CardContent className="flex flex-col gap-4">
+          <p
+            lang={analysis?.language ?? undefined}
+            className="text-base break-words whitespace-pre-wrap"
+          >
+            {request.customer_message}
+          </p>
+          {analysis?.translation && (
+            <div className="flex flex-col gap-1 border-t pt-4">
+              <h2 className="text-xs text-muted-foreground">English translation by the AI</h2>
+              <p className="text-base break-words whitespace-pre-wrap">{analysis.translation}</p>
+            </div>
+          )}
         </CardContent>
       </Card>
 

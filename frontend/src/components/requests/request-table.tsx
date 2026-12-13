@@ -13,7 +13,13 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { getRequests } from "@/lib/api";
-import { categoryLabels, formatSentAt, sentimentLabels, statusLabels } from "@/lib/labels";
+import {
+  categoryLabels,
+  formatSentAt,
+  languageLabel,
+  sentimentLabels,
+  statusLabels,
+} from "@/lib/labels";
 
 export async function RequestTable({ filters }: { filters: URLSearchParams }) {
   const data = await getRequests(filters.toString());
@@ -76,6 +82,9 @@ export async function RequestTable({ filters }: { filters: URLSearchParams }) {
                   <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                     {item.external_id && (
                       <span className="max-w-40 truncate">{item.external_id}</span>
+                    )}
+                    {item.language && item.language !== "en" && (
+                      <span>{languageLabel(item.language)}</span>
                     )}
                     {item.needs_review && <ReviewBadge />}
                   </span>

@@ -6,13 +6,24 @@ import { useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { languageLabel } from "@/lib/labels";
 import { filterKeys, filterOptions } from "@/lib/request-filters";
 
 /** Filters live in the page address, so results can be bookmarked and the Back button works. */
-export function RequestFilters({ current }: { current: string }) {
+export function RequestFilters({
+  current,
+  languages,
+}: {
+  current: string;
+  /** Languages that occur in the requests. */
+  languages: string[];
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const params = new URLSearchParams(current);
+  const language = params.get("language") ?? "";
+  // Keep the chosen language in the menu, even if none of the requests use it anymore.
+  const languageOptions = [...new Set(language ? [...languages, language] : languages)];
   const active = [...params.keys()].some((key) => key !== "page");
 
   function apply(key: string, value: string) {
@@ -61,6 +72,20 @@ export function RequestFilters({ current }: { current: string }) {
           ))}
         </NativeSelect>
       ))}
+      {(languages.length > 1 || language) && (
+        <NativeSelect
+          aria-label="Language"
+          value={language}
+          onChange={(event) => apply("language", event.target.value)}
+        >
+          <NativeSelectOption value="">All languages</NativeSelectOption>
+          {languageOptions.map((code) => (
+            <NativeSelectOption key={code} value={code}>
+              {languageLabel(code)}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+      )}
       <label className="flex items-center gap-2 px-1 text-sm">
         <input
           type="checkbox"

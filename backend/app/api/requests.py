@@ -29,6 +29,7 @@ def get_filters(
     priority: Priority | None = None,
     sentiment: Sentiment | None = None,
     request_status: Annotated[RequestStatus | None, Query(alias="status")] = None,
+    language: Annotated[str | None, Query(pattern=r"^[a-z]{2,3}$")] = None,
     needs_review: bool = False,
 ) -> RequestFilters:
     return RequestFilters(
@@ -37,6 +38,7 @@ def get_filters(
         priority=priority,
         sentiment=sentiment,
         status=request_status,
+        language=language,
         needs_review=needs_review,
     )
 

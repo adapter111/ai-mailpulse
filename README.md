@@ -12,6 +12,7 @@ AI suggests; a person decides.
 1. **Import:** checks a CSV file, shows what will happen, and skips duplicates and empty messages.
 2. **Classify:** Google Gemini gives each message a category, priority, sentiment, summary and
    suggested next step.
+   Messages can be in any language: the app shows which one, and an English translation.
 3. **Explore:** charts, week-to-week trends, search and filters.
 4. **Review:** accept, correct or reject each AI result, change the status and add notes.
 5. **Report:** creates a summary with problems, risks and recommendations, as PDF or Markdown.
@@ -132,6 +133,7 @@ npm run dev
 To try it, open **Imports** and choose one of these files of made-up e-commerce messages:
 
 - `data/sample_small.csv`: 10 messages. Analyzing them takes one Gemini call.
+- `data/sample_multilingual.csv`: 10 messages in 7 languages. This also takes one call.
 - `data/sample_requests.csv`: 259 rows over 8 weeks, including a few duplicates and errors so you can
   see how they are handled. Analyzing them takes about 26 calls. Use this one to see trends.
 

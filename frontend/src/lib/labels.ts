@@ -34,6 +34,12 @@ export const sentimentLabels: Record<Sentiment, string> = {
   negative: "Negative",
 };
 
+const languageNames = new Intl.DisplayNames(["en"], { type: "language" });
+
+/** Turns a language code such as "pl" into "Polish". */
+export const languageLabel = (code: string) =>
+  code === "und" ? "Unknown" : (languageNames.of(code) ?? code);
+
 export const statusLabels: Record<RequestStatus, string> = {
   new: "New",
   in_progress: "In progress",

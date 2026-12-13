@@ -78,6 +78,7 @@ export type DashboardBreakdown = {
   by_category: Share<Category>[];
   by_priority: Share<Priority>[];
   by_sentiment: Share<Sentiment>[];
+  by_language: Share<string>[];
   uncategorized: number;
 };
 
@@ -87,6 +88,8 @@ export type RequestListItem = {
   customer_message: string;
   summary: string | null;
   sentiment: Sentiment | null;
+  /** A code such as "pl". */
+  language: string | null;
   needs_review: boolean;
   category: Category | null;
   priority: Priority | null;
@@ -111,6 +114,9 @@ export type Analysis = {
   suggested_action: string;
   confidence_level: "low" | "medium" | "high";
   reasoning: string;
+  language: string | null;
+  /** In English. Empty if the message already is. */
+  translation: string | null;
   requires_human_review: boolean;
   review_status: ReviewStatus;
   created_at: string;

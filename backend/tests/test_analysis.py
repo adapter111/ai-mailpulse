@@ -153,3 +153,18 @@ def test_missing_key_is_explained(client: TestClient):
     response = client.post("/api/analysis", json={})
     assert response.status_code == 503
     assert "GEMINI_API_KEY" in response.json()["detail"]
+
+
+def test_results_from_before_languages_are_not_reused(
+    client: TestClient, session: Session, classifier: FakeClassifier
+):
+    old = {key: value for key, value in VALID.items() if key not in ("language", "translation")}
+    (first,) = add_requests(session, "Gdzie jest paczka?")
+    first.analyses = [AIAnalysis(model_name="fake", raw_response=old, **old)]
+    first.analysis_status = "completed"
+    add_requests(session, "Gdzie jest paczka?")
+    classifier.changes = {"language": "pl", "translation": "Where is the parcel?"}
+    start(client)
+    assert len(classifier.calls) == 1
+    page = client.get("/api/requests").json()
+    assert [item["language"] for item in page["items"]] == ["pl", None]

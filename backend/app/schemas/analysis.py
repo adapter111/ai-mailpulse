@@ -1,10 +1,22 @@
-from typing import Annotated
+import re
+from typing import Annotated, Self
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, BeforeValidator, Field, StringConstraints, model_validator
 
 from app.models.enums import Category, ConfidenceLevel, Priority, Sentiment
 
 ShortText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1_000)]
+
+UNKNOWN_LANGUAGE = "und"
+
+
+def _clean_language(value: object) -> str:
+    """Turn "PL" or "pt-BR" into "pl" or "pt". A wrong code isn't worth losing a result for."""
+    code = re.split(r"[-_]", str(value).strip().lower())[0]
+    return code if re.fullmatch(r"[a-z]{2,3}", code) else UNKNOWN_LANGUAGE
+
+
+Language = Annotated[str, BeforeValidator(_clean_language)]
 
 
 class Classification(BaseModel):
@@ -18,6 +30,15 @@ class Classification(BaseModel):
     requires_human_review: bool
     confidence_level: ConfidenceLevel
     reasoning: ShortText
+    language: Language
+    # In English. Empty if the message already is.
+    translation: str | None
+
+    @model_validator(mode="after")
+    def drop_needless_translation(self) -> Self:
+        text = (self.translation or "").strip()
+        self.translation = text if text and self.language != "en" else None
+        return self
 
 
 class AnalysisStart(BaseModel):

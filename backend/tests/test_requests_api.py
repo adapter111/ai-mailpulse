@@ -158,3 +158,33 @@ def test_breakdown(client: TestClient, requests):
 def test_breakdown_without_requests(client: TestClient):
     breakdown = client.get("/api/dashboard/breakdown").json()
     assert {item["percent"] for item in breakdown["by_category"]} == {0}
+
+
+def test_languages(client: TestClient, session: Session):
+    polish = {"language": "pl", "translation": "Where is my parcel?"}
+    session.add(
+        Import(
+            user_id=get_current_user(session).id,
+            filename="a.csv",
+            requests=[
+                make_request("L-1", "Gdzie jest paczka?", 3, analyses=[polish]),
+                make_request("L-2", "Wo ist es?", 2, analyses=[{"language": "de"}]),
+                make_request("L-3", "Gdzie to jest?", 1, analyses=[{"language": "pl"}]),
+                # Analyzed before languages were added.
+                make_request("L-4", "Old", analyses=[{"language": None}]),
+            ],
+        )
+    )
+    session.commit()
+    assert ids(client, language="pl") == ["L-1", "L-3"]
+    assert ids(client, language="fr") == []
+    # English words find messages in other languages.
+    assert ids(client, search="my parcel") == ["L-1"]
+    assert client.get("/api/requests", params={"language": "Polish"}).status_code == 422
+    assert client.get("/api/dashboard/breakdown").json()["by_language"] == [
+        {"value": "pl", "count": 2, "percent": 66.7},
+        {"value": "de", "count": 1, "percent": 33.3},
+    ]
+    first = client.get("/api/requests", params={"language": "pl"}).json()["items"][0]
+    detail = client.get(f"/api/requests/{first['id']}").json()
+    assert detail["analysis"]["translation"] == "Where is my parcel?"

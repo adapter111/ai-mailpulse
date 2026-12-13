@@ -18,7 +18,8 @@ from app.services.prompts import CLASSIFICATION_PROMPT, REPORT_PROMPT
 
 logger = logging.getLogger(__name__)
 
-MAX_OUTPUT_TOKENS = 8_192
+# Room for ten translated messages.
+MAX_OUTPUT_TOKENS = 32_768
 TIMEOUT_MS = 60_000
 REPORT_ATTEMPTS = 2
 

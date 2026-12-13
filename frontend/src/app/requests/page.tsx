@@ -4,15 +4,21 @@ import { Suspense } from "react";
 import { RequestFilters } from "@/components/requests/request-filters";
 import { RequestTable } from "@/components/requests/request-table";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getDashboardBreakdown } from "@/lib/api";
 import { cleanFilters } from "@/lib/request-filters";
 
 export const metadata: Metadata = { title: "Requests · AI Business Operations Assistant" };
 
 async function Results({ searchParams }: Pick<PageProps<"/requests">, "searchParams">) {
   const filters = cleanFilters(await searchParams);
+  const breakdown = await getDashboardBreakdown();
   return (
     <>
-      <RequestFilters key={filters.get("search")} current={filters.toString()} />
+      <RequestFilters
+        key={filters.get("search")}
+        current={filters.toString()}
+        languages={breakdown?.by_language.map((item) => item.value) ?? []}
+      />
       <RequestTable filters={filters} />
     </>
   );

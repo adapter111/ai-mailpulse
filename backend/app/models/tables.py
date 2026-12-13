@@ -119,6 +119,10 @@ class AIAnalysis(CreatedAt, Base):
     )
     reasoning: Mapped[str] = mapped_column(Text)
     requires_human_review: Mapped[bool]
+    # A code such as "pl", or "und" if the language can't be told. Both are empty for results from
+    # before languages were added, and there is no translation for English messages.
+    language: Mapped[str | None] = mapped_column(String(3))
+    translation: Mapped[str | None] = mapped_column(Text)
     raw_response: Mapped[dict[str, Any]] = mapped_column(JSONB)
     review_status: Mapped[ReviewStatus] = mapped_column(
         enum_column(ReviewStatus, "review_status"), server_default=ReviewStatus.PENDING.value

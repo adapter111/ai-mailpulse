@@ -21,6 +21,7 @@ class RequestFilters(BaseModel):
     priority: Priority | None = None
     sentiment: Sentiment | None = None
     status: RequestStatus | None = None
+    language: str | None = None
     needs_review: bool = False
 
 
@@ -31,6 +32,7 @@ class RequestListItem(BaseModel):
     # From the latest analysis, if there is one.
     summary: str | None
     sentiment: Sentiment | None
+    language: str | None
     needs_review: bool
     category: Category | None
     priority: Priority | None
@@ -57,6 +59,8 @@ class AnalysisRead(BaseModel):
     suggested_action: str
     confidence_level: ConfidenceLevel
     reasoning: str
+    language: str | None
+    translation: str | None
     requires_human_review: bool
     review_status: ReviewStatus
     created_at: datetime
