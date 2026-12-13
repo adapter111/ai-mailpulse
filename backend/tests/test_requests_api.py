@@ -188,3 +188,24 @@ def test_languages(client: TestClient, session: Session):
     first = client.get("/api/requests", params={"language": "pl"}).json()["items"][0]
     detail = client.get(f"/api/requests/{first['id']}").json()
     assert detail["analysis"]["translation"] == "Where is my parcel?"
+
+
+def test_views(client: TestClient, requests):
+    # T-2 is resolved already.
+    client.patch(f"/api/requests/{requests['T-3'].id}", json={"status": "closed"})
+    client.patch(f"/api/requests/{requests['T-1'].id}", json={"status": "in_progress"})
+    assert ids(client, view="open") == ["T-1", "T-4"]
+    assert ids(client, view="resolved") == ["T-2", "T-3"]
+    assert ids(client, view="open", status="resolved") == []
+
+    def counts(**params) -> list[int]:
+        found = client.get("/api/requests", params=params).json()["view_counts"]
+        return [found[view] for view in ("open", "resolved", "all")]
+
+    # The counts don't depend on the open tab or status, only on the other filters.
+    assert counts() == counts(view="resolved") == counts(view="open", status="new") == [2, 2, 4]
+    assert counts(category="delivery") == [1, 0, 1]
+
+    client.patch(f"/api/requests/{requests['T-2'].id}", json={"status": "new"})
+    assert counts() == [3, 1, 4]
+    assert client.get("/api/requests", params={"view": "nope"}).status_code == 422

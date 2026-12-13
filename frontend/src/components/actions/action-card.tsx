@@ -26,7 +26,7 @@ export function ActionCard({ action }: { action: ActionItem }) {
           <p className="text-muted-foreground">
             Based on{" "}
             <Link
-              href={`/requests?category=${category}`}
+              href={`/requests?view=all&category=${category}`}
               className="underline underline-offset-4 hover:text-foreground"
             >
               {categoryLabels[category]}

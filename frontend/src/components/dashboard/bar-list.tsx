@@ -30,7 +30,7 @@ export function BarList<T extends string>({ title, filter, labels, items }: Prop
             {items.map(({ value, count, percent }) => (
               <li key={value}>
                 <Link
-                  href={`/requests?${filter}=${value}`}
+                  href={`/requests?view=all&${filter}=${value}`}
                   aria-label={`${labels[value]}: ${count} requests, ${percent}%`}
                   className="group relative grid grid-cols-[8.5rem_1fr] items-center gap-3 rounded-md px-1 py-1.5 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
                 >

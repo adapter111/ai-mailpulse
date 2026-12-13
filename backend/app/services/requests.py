@@ -1,12 +1,12 @@
 from datetime import UTC, datetime
 from math import ceil
 
-from sqlalchemy import Select, and_, func, or_, select
+from sqlalchemy import Select, and_, func, not_, or_, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session, aliased
 
 from app.models import AIAnalysis, CustomerRequest, Import, RequestNote, User
-from app.models.enums import ReviewStatus
+from app.models.enums import RequestStatus, ReviewStatus
 from app.schemas.audit import EntityType
 from app.schemas.requests import (
     AnalysisRead,
@@ -16,12 +16,14 @@ from app.schemas.requests import (
     RequestListItem,
     RequestPage,
     RequestUpdate,
+    RequestView,
     ReviewCreate,
 )
 from app.services import audit
 from app.services.bin import live_request
 
 PAGE_SIZE = 25
+OPEN_STATUSES = (RequestStatus.NEW, RequestStatus.IN_PROGRESS)
 
 
 class OutdatedReview(Exception):
@@ -36,6 +38,8 @@ LatestAnalysis = aliased(
     .order_by(AIAnalysis.request_id, AIAnalysis.id.desc())
     .subquery(),
 )
+
+is_open = CustomerRequest.status.in_(OPEN_STATUSES)
 
 needs_review = and_(
     LatestAnalysis.requires_human_review, LatestAnalysis.review_status == ReviewStatus.PENDING
@@ -59,6 +63,12 @@ def list_requests(session: Session, user: User, filters: RequestFilters, page: i
     total = session.scalar(with_latest_analysis(select(func.count()), user).where(*conditions))
     pages = max(1, ceil(total / PAGE_SIZE))
     page = min(page, pages)
+    everywhere = filters.model_copy(update={"view": RequestView.ALL, "status": None})
+    all_, open_ = session.execute(
+        with_latest_analysis(select(func.count(), func.count().filter(is_open)), user).where(
+            *_conditions(everywhere)
+        )
+    ).one()
     rows = session.execute(
         with_latest_analysis(
             select(CustomerRequest, LatestAnalysis, func.coalesce(needs_review, False)), user
@@ -86,6 +96,11 @@ def list_requests(session: Session, user: User, filters: RequestFilters, page: i
             for request, analysis, review in rows
         ],
         total=total,
+        view_counts={
+            RequestView.OPEN: open_,
+            RequestView.RESOLVED: all_ - open_,
+            RequestView.ALL: all_,
+        },
         page=page,
         pages=pages,
     )
@@ -312,6 +327,8 @@ def _conditions(filters: RequestFilters) -> list:
     ):
         if value is not None:
             conditions.append(column == value)
+    if filters.view != RequestView.ALL:
+        conditions.append(is_open if filters.view == RequestView.OPEN else not_(is_open))
     if filters.needs_review:
         conditions.append(needs_review)
     return conditions

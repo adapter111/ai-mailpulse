@@ -97,9 +97,13 @@ export type RequestListItem = {
   submitted_at: string | null;
 };
 
+/** The tabs on the Requests page. */
+export type RequestView = "open" | "resolved" | "all";
+
 export type RequestPage = {
   items: RequestListItem[];
   total: number;
+  view_counts: Record<RequestView, number>;
   page: number;
   pages: number;
 };

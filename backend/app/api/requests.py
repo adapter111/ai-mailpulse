@@ -11,6 +11,7 @@ from app.schemas.requests import (
     RequestFilters,
     RequestPage,
     RequestUpdate,
+    RequestView,
     ReviewCreate,
 )
 from app.services import analysis, requests
@@ -24,6 +25,7 @@ NoteId = Annotated[int, Path(gt=0, le=MAX_ID)]
 
 
 def get_filters(
+    view: RequestView = RequestView.ALL,
     search: Annotated[str | None, Query(max_length=200, pattern=r"^[^\x00]*$")] = None,
     category: Category | None = None,
     priority: Priority | None = None,
@@ -33,6 +35,7 @@ def get_filters(
     needs_review: bool = False,
 ) -> RequestFilters:
     return RequestFilters(
+        view=view,
         search=search,
         category=category,
         priority=priority,

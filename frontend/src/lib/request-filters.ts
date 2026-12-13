@@ -1,4 +1,12 @@
 import { categoryLabels, priorityLabels, sentimentLabels, statusLabels } from "@/lib/labels";
+import type { RequestStatus, RequestView } from "@/types/api";
+
+/** The tabs on the Requests page, and which statuses each one shows. */
+export const views: Record<RequestView, { label: string; statuses: RequestStatus[] }> = {
+  open: { label: "Open", statuses: ["new", "in_progress"] },
+  resolved: { label: "Resolved", statuses: ["resolved", "closed"] },
+  all: { label: "All", statuses: ["new", "in_progress", "resolved", "closed"] },
+};
 
 export const filterOptions = {
   category: { label: "Category", any: "All categories", options: categoryLabels },
@@ -11,9 +19,14 @@ export const filterKeys = Object.keys(filterOptions) as (keyof typeof filterOpti
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
-/** Keeps only valid filters from the page address, so a mistyped link still works. */
+/**
+ * Keeps only valid filters from the page address, so a mistyped link still works. The result
+ * always has a tab, which is the open requests unless the address says otherwise.
+ */
 export function cleanFilters(params: SearchParams): URLSearchParams {
   const clean = new URLSearchParams();
+  const view = Object.hasOwn(views, String(params.view)) ? (params.view as RequestView) : "open";
+  clean.set("view", view);
   const search = String(params.search ?? "").trim().slice(0, 200);
   if (search) clean.set("search", search);
   for (const key of filterKeys) {
@@ -22,6 +35,8 @@ export function cleanFilters(params: SearchParams): URLSearchParams {
       clean.set(key, value);
     }
   }
+  // A status from another tab would never match anything.
+  if (!views[view].statuses.includes(clean.get("status") as RequestStatus)) clean.delete("status");
   // Any language can occur, so there is no list to check against.
   if (typeof params.language === "string" && /^[a-z]{2,3}$/.test(params.language)) {
     clean.set("language", params.language);

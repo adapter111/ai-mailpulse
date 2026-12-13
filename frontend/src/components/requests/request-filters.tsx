@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { languageLabel } from "@/lib/labels";
-import { filterKeys, filterOptions } from "@/lib/request-filters";
+import { filterKeys, filterOptions, views } from "@/lib/request-filters";
+import type { RequestStatus, RequestView } from "@/types/api";
 
 /** Filters live in the page address, so results can be bookmarked and the Back button works. */
 export function RequestFilters({
@@ -21,10 +22,11 @@ export function RequestFilters({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const params = new URLSearchParams(current);
+  const view = (params.get("view") ?? "open") as RequestView;
   const language = params.get("language") ?? "";
   // Keep the chosen language in the menu, even if none of the requests use it anymore.
   const languageOptions = [...new Set(language ? [...languages, language] : languages)];
-  const active = [...params.keys()].some((key) => key !== "page");
+  const active = [...params.keys()].some((key) => key !== "page" && key !== "view");
 
   function apply(key: string, value: string) {
     const next = new URLSearchParams(current);
@@ -65,11 +67,16 @@ export function RequestFilters({
           onChange={(event) => apply(key, event.target.value)}
         >
           <NativeSelectOption value="">{filterOptions[key].any}</NativeSelectOption>
-          {Object.entries(filterOptions[key].options).map(([value, label]) => (
-            <NativeSelectOption key={value} value={value}>
-              {label}
-            </NativeSelectOption>
-          ))}
+          {Object.entries(filterOptions[key].options)
+            .filter(
+              ([value]) =>
+                key !== "status" || views[view].statuses.includes(value as RequestStatus),
+            )
+            .map(([value, label]) => (
+              <NativeSelectOption key={value} value={value}>
+                {label}
+              </NativeSelectOption>
+            ))}
         </NativeSelect>
       ))}
       {(languages.length > 1 || language) && (
@@ -98,7 +105,7 @@ export function RequestFilters({
       {active && (
         <Button
           variant="ghost"
-          onClick={() => startTransition(() => router.push("/requests"))}
+          onClick={() => startTransition(() => router.push(`/requests?view=${view}`))}
         >
           Clear
         </Button>

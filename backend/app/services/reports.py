@@ -18,9 +18,9 @@ from app.schemas.reports import (
 )
 from app.services import audit
 from app.services.bin import live_report
-from app.services.dashboard import OPEN_STATUSES, get_breakdown
+from app.services.dashboard import get_breakdown
 from app.services.gemini import ReportWriter
-from app.services.requests import LatestAnalysis, needs_review, with_latest_analysis
+from app.services.requests import LatestAnalysis, is_open, needs_review, with_latest_analysis
 from app.services.trends import get_trends
 
 MAX_EXAMPLES = 25
@@ -157,7 +157,7 @@ def _get_statistics(session: Session, user: User, import_id: int) -> tuple[Repor
             select(
                 func.count(),
                 func.count(LatestAnalysis.id),
-                func.count().filter(CustomerRequest.status.in_(OPEN_STATUSES)),
+                func.count().filter(is_open),
                 func.count().filter(needs_review),
                 func.min(CustomerRequest.submitted_at),
                 func.max(CustomerRequest.submitted_at),

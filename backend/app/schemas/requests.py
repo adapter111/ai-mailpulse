@@ -1,4 +1,5 @@
 from datetime import datetime
+from enum import StrEnum
 from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, StringConstraints, model_validator
@@ -15,7 +16,16 @@ from app.models.enums import (
 from app.schemas.audit import AuditEntry
 
 
+class RequestView(StrEnum):
+    """The tabs on the Requests page."""
+
+    OPEN = "open"
+    RESOLVED = "resolved"
+    ALL = "all"
+
+
 class RequestFilters(BaseModel):
+    view: RequestView = RequestView.ALL
     search: str | None = None
     category: Category | None = None
     priority: Priority | None = None
@@ -43,6 +53,8 @@ class RequestListItem(BaseModel):
 class RequestPage(BaseModel):
     items: list[RequestListItem]
     total: int
+    # How many requests each tab has with the same filters, apart from the status.
+    view_counts: dict[RequestView, int]
     page: int
     pages: int
 

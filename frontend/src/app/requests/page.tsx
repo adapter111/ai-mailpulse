@@ -2,24 +2,29 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { RequestFilters } from "@/components/requests/request-filters";
+import { RequestTabs } from "@/components/requests/request-tabs";
 import { RequestTable } from "@/components/requests/request-table";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getDashboardBreakdown } from "@/lib/api";
+import { getDashboardBreakdown, getRequests } from "@/lib/api";
 import { cleanFilters } from "@/lib/request-filters";
 
 export const metadata: Metadata = { title: "Requests · AI Business Operations Assistant" };
 
 async function Results({ searchParams }: Pick<PageProps<"/requests">, "searchParams">) {
   const filters = cleanFilters(await searchParams);
-  const breakdown = await getDashboardBreakdown();
+  const [breakdown, data] = await Promise.all([
+    getDashboardBreakdown(),
+    getRequests(filters.toString()),
+  ]);
   return (
     <>
+      <RequestTabs filters={filters} counts={data?.view_counts} />
       <RequestFilters
         key={filters.get("search")}
         current={filters.toString()}
         languages={breakdown?.by_language.map((item) => item.value) ?? []}
       />
-      <RequestTable filters={filters} />
+      <RequestTable data={data} filters={filters} />
     </>
   );
 }

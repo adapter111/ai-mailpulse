@@ -12,7 +12,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { getRequests } from "@/lib/api";
 import {
   categoryLabels,
   formatSentAt,
@@ -20,10 +19,21 @@ import {
   sentimentLabels,
   statusLabels,
 } from "@/lib/labels";
+import type { RequestPage, RequestView } from "@/types/api";
 
-export async function RequestTable({ filters }: { filters: URLSearchParams }) {
-  const data = await getRequests(filters.toString());
+const emptyTexts: Record<RequestView, string> = {
+  open: "No open requests. Everything is resolved.",
+  resolved: "Nothing here yet. Requests move here when their status is Resolved or Closed.",
+  all: "",
+};
 
+export function RequestTable({
+  data,
+  filters,
+}: {
+  data: RequestPage | null;
+  filters: URLSearchParams;
+}) {
   if (!data) {
     return (
       <p role="alert" className="text-sm text-muted-foreground">
@@ -34,10 +44,13 @@ export async function RequestTable({ filters }: { filters: URLSearchParams }) {
   }
 
   if (data.total === 0) {
+    const isFiltered = [...filters.keys()].some((key) => key !== "page" && key !== "view");
     return (
       <p className="rounded-xl border border-dashed px-6 py-12 text-center text-sm text-muted-foreground">
-        {filters.size > 0 ? (
+        {isFiltered ? (
           "No requests match these filters."
+        ) : data.view_counts.all > 0 ? (
+          emptyTexts[filters.get("view") as RequestView]
         ) : (
           <>
             No requests yet.{" "}

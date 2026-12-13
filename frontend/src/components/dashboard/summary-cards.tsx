@@ -9,19 +9,19 @@ const metrics = [
     key: "total_requests",
     label: "Total requests",
     hint: "Across all imports",
-    href: "/requests",
+    href: "/requests?view=all",
   },
   {
     key: "open_requests",
     label: "Open requests",
     hint: "New or in progress",
-    href: null,
+    href: "/requests",
   },
   {
     key: "needs_review",
     label: "Needs review",
     hint: "Flagged by AI for a person",
-    href: "/requests?needs_review=true",
+    href: "/requests?view=all&needs_review=true",
   },
   { key: "total_imports", label: "CSV imports", hint: "Files uploaded", href: "/imports" },
 ] as const;
@@ -51,14 +51,10 @@ export async function SummaryCards() {
         <Card key={key} className="relative has-[a:hover]:bg-muted/50">
           <CardHeader>
             <CardDescription>
-              {href ? (
-                // The link covers the whole card.
-                <Link href={href} className="after:absolute after:inset-0">
-                  {label}
-                </Link>
-              ) : (
-                label
-              )}
+              {/* The link covers the whole card. */}
+              <Link href={href} className="after:absolute after:inset-0">
+                {label}
+              </Link>
             </CardDescription>
             <CardTitle className="text-3xl font-semibold tabular-nums">
               {summary[key].toLocaleString("en")}

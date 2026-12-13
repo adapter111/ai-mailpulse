@@ -13,7 +13,8 @@ AI suggests; a person decides.
 2. **Classify:** Google Gemini gives each message a category, priority, sentiment, summary and
    suggested next step.
    Messages can be in any language: the app shows which one, and an English translation.
-3. **Explore:** charts, week-to-week trends, search and filters.
+3. **Explore:** charts, week-to-week trends, search and filters, with open and resolved requests in
+   separate tabs.
 4. **Review:** accept, correct or reject each AI result, change the status and add notes.
 5. **Report:** creates a summary with problems, risks and recommendations, as PDF or Markdown.
 6. **Act:** suggested tasks wait in the Action Center until someone approves or rejects them.
