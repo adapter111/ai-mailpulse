@@ -1,0 +1,11 @@
+ticket_id,created_at,channel,message
+SMALL-01,2026-11-25 09:12,email,"My order #61001 was due on Monday and it still hasn't arrived. Where is it?"
+SMALL-02,2026-11-26 14:40,chat,"The battery in the desk lamp I bought from you got so hot that it melted the casing. My child was next to it."
+SMALL-03,2026-11-27 11:05,email,"I returned the blue jacket two weeks ago. When will I get my money back?"
+SMALL-04,2026-11-30 16:21,web form,"I was charged twice for order #61017. Please return the second payment."
+SMALL-05,2026-12-01 08:55,chat,"Does the travel mug fit under a standard coffee machine?"
+SMALL-06,2026-12-02 19:33,email,"The zip on the backpack broke after three days. Very disappointing quality."
+SMALL-07,2026-12-03 10:18,web form,"The checkout page goes blank on my phone when I enter a discount code."
+SMALL-08,2026-12-04 13:47,email,"Lovely packaging and super fast delivery. I'll be ordering again!"
+SMALL-09,2026-12-07 15:02,chat,"The parcel says delivered, but nothing is at my door and the neighbours don't have it."
+SMALL-10,2026-12-08 12:30,email,"Do you offer discounts for schools that order in bulk?"

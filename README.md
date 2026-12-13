@@ -76,8 +76,11 @@ npm run dev
 | Dashboard | http://localhost:3000 |
 | API documentation | http://localhost:8000/docs |
 
-To try it, open **Imports** and choose `data/sample_requests.csv`. It holds 259 rows of made-up
-e-commerce messages, including a few duplicates and errors so you can see how they are handled.
+To try it, open **Imports** and choose one of these files of made-up e-commerce messages:
+
+- `data/sample_small.csv`: 10 messages. Analyzing them takes one Gemini call.
+- `data/sample_requests.csv`: 259 rows over 8 weeks, including a few duplicates and errors so you can
+  see how they are handled. Analyzing them takes about 26 calls. Use this one to see trends.
 
 Then go to the dashboard and click **Analyze** to classify some of them. Start with 10.
 
@@ -167,7 +170,7 @@ backend/
   app/services/   business logic
   migrations/     database migrations
   tests/
-data/             sample CSV file
+data/             sample CSV files
 frontend/
   src/app/        pages
   src/components/

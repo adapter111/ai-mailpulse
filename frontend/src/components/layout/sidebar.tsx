@@ -13,6 +13,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { cn } from "@/lib/utils";
 
 const pages = [
@@ -53,7 +54,7 @@ function CurrentPageLinks() {
 
 export function Sidebar() {
   return (
-    <aside className="border-b bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:h-dvh md:w-60 md:shrink-0 md:border-r md:border-b-0">
+    <aside className="relative border-b bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:flex md:h-dvh md:w-60 md:shrink-0 md:flex-col md:border-r md:border-b-0">
       <div className="flex items-center gap-2.5 px-5 pt-4 pb-2 md:py-5">
         <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
           <Sparkles className="size-4" aria-hidden />
@@ -68,6 +69,9 @@ export function Sidebar() {
           <CurrentPageLinks />
         </Suspense>
       </nav>
+      <div className="absolute top-4 right-3 md:static md:mt-auto md:p-3">
+        <ThemeToggle />
+      </div>
     </aside>
   );
 }

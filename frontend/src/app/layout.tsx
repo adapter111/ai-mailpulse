@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import { Sidebar } from "@/components/layout/sidebar";
+import { ThemeScript } from "@/components/layout/theme-script";
 
 import "./globals.css";
 
@@ -22,7 +23,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+      // ThemeScript adds a class before React starts.
+      suppressHydrationWarning
+    >
+      <head>
+        <ThemeScript />
+      </head>
       <body className="flex min-h-dvh flex-col md:flex-row">
         <Sidebar />
         <main className="min-w-0 flex-1 p-5 md:p-8">{children}</main>
