@@ -20,7 +20,8 @@ You need:
 - [Python 3.14](https://www.python.org/downloads/)
 - [Node.js 26](https://nodejs.org/en/download)
 - PostgreSQL 18. On a Mac, [Postgres.app](https://postgresapp.com/) is the simplest: install it,
-  open it and click **Initialize**.
+  open it and click **Initialize**. If you don't want PostgreSQL to start by itself, check the app's
+  startup settings. You can also run the server without opening the app, using `pg_ctl`.
 - A [Gemini API key](https://aistudio.google.com/apikey)
 
 **1. Create the database.** Run this once. If `psql` isn't found and you use Postgres.app, replace
