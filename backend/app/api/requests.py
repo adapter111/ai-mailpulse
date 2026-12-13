@@ -2,10 +2,19 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 
+from app.api.analysis import ClientDep
 from app.api.dependencies import CurrentUser, SessionDep
 from app.models.enums import Category, Priority, RequestStatus, Sentiment
-from app.schemas.requests import RequestDetail, RequestFilters, RequestPage, RequestUpdate
-from app.services import requests
+from app.schemas.requests import (
+    NoteCreate,
+    RequestDetail,
+    RequestFilters,
+    RequestPage,
+    RequestUpdate,
+    ReviewCreate,
+)
+from app.services import analysis, requests
+from app.services.gemini import AIServiceError
 
 router = APIRouter(prefix="/requests", tags=["requests"])
 
@@ -50,7 +59,7 @@ def list_requests(
 
 @router.get("/{request_id}")
 def get_request(request_id: RequestId, session: SessionDep, user: CurrentUser) -> RequestDetail:
-    """A request with its latest analysis."""
+    """A request with its analyses, notes and history."""
     return _found(requests.get_request(session, user, request_id))
 
 
@@ -58,5 +67,41 @@ def get_request(request_id: RequestId, session: SessionDep, user: CurrentUser) -
 def update_request(
     request_id: RequestId, body: RequestUpdate, session: SessionDep, user: CurrentUser
 ) -> RequestDetail:
-    """Change the status. The change is recorded in the audit log."""
-    return _found(requests.change_status(session, user, request_id, body.status))
+    """Change the status, category or priority. Each change is recorded in the audit log."""
+    return _found(requests.update_request(session, user, request_id, body))
+
+
+@router.post("/{request_id}/review")
+def review_analysis(
+    request_id: RequestId, body: ReviewCreate, session: SessionDep, user: CurrentUser
+) -> RequestDetail:
+    """Accept or reject the latest AI result. Accepting uses its category and priority."""
+    try:
+        return _found(requests.review_analysis(session, user, request_id, body))
+    except requests.OutdatedReview:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "There is a newer AI result. Reload the page to see it."
+        ) from None
+
+
+@router.post("/{request_id}/notes", status_code=status.HTTP_201_CREATED)
+def add_note(
+    request_id: RequestId, body: NoteCreate, session: SessionDep, user: CurrentUser
+) -> RequestDetail:
+    return _found(requests.add_note(session, user, request_id, body.content))
+
+
+@router.post("/{request_id}/analysis", status_code=status.HTTP_201_CREATED)
+def analyze_again(
+    request_id: RequestId, session: SessionDep, user: CurrentUser, client: ClientDep
+) -> RequestDetail:
+    """Analyze one request again. This calls Gemini once; earlier results are kept."""
+    try:
+        analysis.analyze_again(session, user, client, request_id)
+    except analysis.NoValidAnswer:
+        raise HTTPException(
+            status.HTTP_502_BAD_GATEWAY, "The AI gave no valid answer. Nothing was changed."
+        ) from None
+    except AIServiceError as error:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(error)) from error
+    return _found(requests.get_request(session, user, request_id))

@@ -1,58 +1,19 @@
-from contextlib import nullcontext
-
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.analysis import get_client, get_runner, get_session_factory
+from app.api.analysis import get_runner
 from app.api.dependencies import get_current_user
 from app.core.config import Settings, get_settings
 from app.main import app
 from app.models import AIAnalysis, CustomerRequest, Import
-from app.schemas.analysis import AnalysisJob, Classification
+from app.schemas.analysis import AnalysisJob
 from app.services.analysis import AnalysisRunner
 from app.services.csv_import import hash_message
-from app.services.gemini import AIResult, AIServiceError
+from app.services.gemini import AIServiceError
+from tests.conftest import FakeClassifier
 from tests.test_gemini import VALID
-
-
-class FakeClassifier:
-    """Answers from the message text: "bad" never works, "spoiler" ruins its whole batch."""
-
-    model = "fake"
-
-    def __init__(self) -> None:
-        self.calls: list[list[str]] = []
-        self.error: Exception | None = None
-
-    def classify(self, messages: list[str]) -> list[AIResult | None]:
-        self.calls.append(messages)
-        if self.error:
-            raise self.error
-        if len(messages) > 1 and any("spoiler" in message for message in messages):
-            return [None] * len(messages)
-        return [self._answer(message) for message in messages]
-
-    def _answer(self, message: str) -> AIResult | None:
-        if "bad" in message:
-            return None
-        raw = VALID | ({"priority": "critical"} if "fire" in message else {})
-        return AIResult(Classification.model_validate(raw), raw)
-
-
-class InlineRunner(AnalysisRunner):
-    def _launch(self, work) -> None:
-        work()
-
-
-@pytest.fixture
-def classifier(client: TestClient, session: Session) -> FakeClassifier:
-    fake, runner = FakeClassifier(), InlineRunner()
-    app.dependency_overrides[get_client] = lambda: fake
-    app.dependency_overrides[get_runner] = lambda: runner
-    app.dependency_overrides[get_session_factory] = lambda: lambda: nullcontext(session)
-    return fake
 
 
 def add_requests(session: Session, *messages: str) -> list[CustomerRequest]:

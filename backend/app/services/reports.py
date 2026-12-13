@@ -4,8 +4,9 @@ import re
 from sqlalchemy import Row, Select, case, func, select
 from sqlalchemy.orm import Session
 
-from app.models import ActionItem, AuditLog, BusinessReport, CustomerRequest, Import, User
+from app.models import ActionItem, BusinessReport, CustomerRequest, Import, User
 from app.models.enums import Priority
+from app.schemas.audit import EntityType
 from app.schemas.reports import (
     ActionRead,
     DraftAction,
@@ -15,6 +16,7 @@ from app.schemas.reports import (
     ReportRead,
     ReportStatistics,
 )
+from app.services import audit
 from app.services.dashboard import OPEN_STATUSES, get_breakdown
 from app.services.gemini import ReportWriter
 from app.services.requests import LatestAnalysis, needs_review, with_latest_analysis
@@ -73,14 +75,13 @@ def create_report(
     )
     session.add(report)
     session.flush()
-    session.add(
-        AuditLog(
-            user_id=user_id,
-            entity_type="report",
-            entity_id=report.id,
-            action="report_generated",
-            new_value={"model": writer.model, "import_id": import_id},
-        )
+    audit.record(
+        session,
+        user_id,
+        EntityType.REPORT,
+        report.id,
+        "report_generated",
+        new={"model": writer.model, "import_id": import_id},
     )
     session.commit()
     return get_report(session, user, report.id)

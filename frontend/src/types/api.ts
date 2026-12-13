@@ -101,6 +101,46 @@ export type RequestPage = {
   pages: number;
 };
 
+export type Analysis = {
+  id: number;
+  model_name: string;
+  category: Category;
+  priority: Priority;
+  sentiment: Sentiment;
+  summary: string;
+  suggested_action: string;
+  confidence_level: "low" | "medium" | "high";
+  reasoning: string;
+  requires_human_review: boolean;
+  review_status: ReviewStatus;
+  created_at: string;
+};
+
+export type ReviewStatus = "pending" | "accepted" | "modified" | "rejected";
+
+export type AuditEntry = {
+  id: number;
+  action: string;
+  old_value: Record<string, string | null> | null;
+  new_value: Record<string, string | null> | null;
+  created_at: string;
+};
+
+export type EntityType = "request" | "report" | "action";
+
+export type AuditListItem = AuditEntry & {
+  entity_type: EntityType;
+  entity_id: number;
+  entity_name: string | null;
+};
+
+export type AuditPage = {
+  items: AuditListItem[];
+  total: number;
+  page: number;
+  pages: number;
+};
+
 export type RequestDetail = {
   id: number;
   external_id: string | null;
@@ -112,19 +152,10 @@ export type RequestDetail = {
   submitted_at: string | null;
   imported_at: string;
   filename: string;
-  analysis: {
-    model_name: string;
-    category: Category;
-    priority: Priority;
-    sentiment: Sentiment;
-    summary: string;
-    suggested_action: string;
-    confidence_level: "low" | "medium" | "high";
-    reasoning: string;
-    requires_human_review: boolean;
-    review_status: "pending" | "accepted" | "modified" | "rejected";
-    created_at: string;
-  } | null;
+  analysis: Analysis | null;
+  earlier_analyses: Analysis[];
+  notes: { id: number; content: string; created_at: string }[];
+  history: AuditEntry[];
 };
 
 export type Trend = {

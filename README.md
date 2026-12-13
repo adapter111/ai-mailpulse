@@ -5,7 +5,8 @@ a business report, with a person approving what the AI suggests.
 
 **Status:** in development. You can import customer messages from CSV files, classify them with
 Gemini, see charts and trends, manage requests, create business reports (PDF or Markdown) and
-approve suggested actions. Reviewing and correcting AI results comes next.
+approve suggested actions. You can also accept or correct the AI's results, add notes, and see who
+changed what in the audit log. Final documentation and a demo come next.
 
 **Stack:** Next.js, TypeScript, Tailwind CSS and shadcn/ui, Recharts · FastAPI, SQLAlchemy and Alembic ·
 PostgreSQL · Google Gemini

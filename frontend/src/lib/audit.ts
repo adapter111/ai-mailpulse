@@ -1,0 +1,55 @@
+import {
+  approvalLabels,
+  categoryLabels,
+  priorityLabels,
+  reviewLabels,
+  statusLabels,
+} from "@/lib/labels";
+import type { AuditEntry } from "@/types/api";
+
+const fields = {
+  status: { label: "Status", options: statusLabels },
+  category: { label: "Category", options: categoryLabels },
+  priority: { label: "Priority", options: priorityLabels },
+};
+
+function describeValue(entry: AuditEntry, field: keyof typeof fields): string {
+  const { label, options } = fields[field];
+  const name = (value: string | null | undefined) =>
+    value ? ((options as Record<string, string>)[value] ?? value) : null;
+  const before = name(entry.old_value?.[field]);
+  const after = name(entry.new_value?.[field]);
+  return before ? `${label} changed from ${before} to ${after}` : `${label} set to ${after}`;
+}
+
+/** Says in plain words what an audit log entry records. */
+export function describeEntry(entry: AuditEntry): string {
+  switch (entry.action) {
+    case "status_changed":
+      return describeValue(entry, "status");
+    case "category_changed":
+      return describeValue(entry, "category");
+    case "priority_changed":
+      return describeValue(entry, "priority");
+    case "review_changed": {
+      const status = entry.new_value?.review_status as keyof typeof reviewLabels;
+      return status === "pending" ? "Review reopened" : reviewLabels[status];
+    }
+    case "analyzed_again": {
+      const changes = (["category", "priority"] as const)
+        .filter((field) => entry.old_value?.[field] !== entry.new_value?.[field])
+        .map((field) => describeValue(entry, field));
+      return ["Analyzed by the AI on request", ...changes].join(". ");
+    }
+    case "note_added":
+      return "Note added";
+    case "report_generated":
+      return "Report created";
+    case "approval_changed": {
+      const status = entry.new_value?.approval_status as keyof typeof approvalLabels;
+      return status === "pending" ? "Decision taken back" : approvalLabels[status];
+    }
+    default:
+      return entry.action;
+  }
+}

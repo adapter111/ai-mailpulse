@@ -2,6 +2,7 @@
 recreated for every run. Application data is never touched."""
 
 from collections.abc import Iterator
+from contextlib import nullcontext
 from pathlib import Path
 
 import pytest
@@ -11,9 +12,14 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.orm import Session
 
+from app.api.analysis import get_client, get_runner, get_session_factory
 from app.core.config import Settings, get_settings
 from app.core.database import get_session
 from app.main import app
+from app.schemas.analysis import Classification
+from app.services.analysis import AnalysisRunner
+from app.services.gemini import AIResult
+from tests.test_gemini import VALID
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 
@@ -59,3 +65,43 @@ def client(session: Session) -> Iterator[TestClient]:
     )
     yield TestClient(app)
     app.dependency_overrides.clear()
+
+
+class FakeClassifier:
+    """Answers from the message text: "bad" never works, "spoiler" ruins its whole batch."""
+
+    model = "fake"
+
+    def __init__(self) -> None:
+        self.calls: list[list[str]] = []
+        self.error: Exception | None = None
+        # Values to answer with instead of the usual ones.
+        self.changes: dict[str, str] = {}
+
+    def classify(self, messages: list[str]) -> list[AIResult | None]:
+        self.calls.append(messages)
+        if self.error:
+            raise self.error
+        if len(messages) > 1 and any("spoiler" in message for message in messages):
+            return [None] * len(messages)
+        return [self._answer(message) for message in messages]
+
+    def _answer(self, message: str) -> AIResult | None:
+        if "bad" in message:
+            return None
+        raw = VALID | ({"priority": "critical"} if "fire" in message else {}) | self.changes
+        return AIResult(Classification.model_validate(raw), raw)
+
+
+class InlineRunner(AnalysisRunner):
+    def _launch(self, work) -> None:
+        work()
+
+
+@pytest.fixture
+def classifier(client: TestClient, session: Session) -> FakeClassifier:
+    fake, runner = FakeClassifier(), InlineRunner()
+    app.dependency_overrides[get_client] = lambda: fake
+    app.dependency_overrides[get_runner] = lambda: runner
+    app.dependency_overrides[get_session_factory] = lambda: lambda: nullcontext(session)
+    return fake

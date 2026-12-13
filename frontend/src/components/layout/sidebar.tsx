@@ -3,6 +3,7 @@
 import {
   ClipboardCheck,
   FileText,
+  History,
   Inbox,
   LayoutDashboard,
   Sparkles,
@@ -20,6 +21,7 @@ const pages = [
   { label: "Imports", icon: Upload, href: "/imports" },
   { label: "Reports", icon: FileText, href: "/reports" },
   { label: "Action Center", icon: ClipboardCheck, href: "/actions" },
+  { label: "Audit log", icon: History, href: "/audit" },
 ];
 
 const itemClass = "flex shrink-0 items-center gap-2.5 rounded-md px-3 py-2 text-sm";

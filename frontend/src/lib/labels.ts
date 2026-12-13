@@ -1,8 +1,10 @@
 import type {
   ApprovalStatus,
   Category,
+  EntityType,
   Priority,
   RequestStatus,
+  ReviewStatus,
   Sentiment,
   Trend,
 } from "@/types/api";
@@ -52,6 +54,19 @@ export const approvalLabels: Record<ApprovalStatus, string> = {
   pending: "Waiting",
   approved: "Approved",
   rejected: "Rejected",
+};
+
+export const reviewLabels: Record<ReviewStatus, string> = {
+  pending: "Not reviewed",
+  accepted: "AI result accepted",
+  modified: "AI result corrected",
+  rejected: "AI result rejected",
+};
+
+export const entityLabels: Record<EntityType, string> = {
+  request: "Request",
+  report: "Report",
+  action: "Action",
 };
 
 export function trendLabel({ kind, value }: Trend): string {

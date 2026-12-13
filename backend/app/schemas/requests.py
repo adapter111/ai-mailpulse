@@ -1,6 +1,7 @@
 from datetime import datetime
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, StringConstraints, model_validator
 
 from app.models.enums import (
     AnalysisStatus,
@@ -11,6 +12,7 @@ from app.models.enums import (
     ReviewStatus,
     Sentiment,
 )
+from app.schemas.audit import AuditEntry
 
 
 class RequestFilters(BaseModel):
@@ -46,6 +48,7 @@ class RequestPage(BaseModel):
 class AnalysisRead(BaseModel):
     model_config = ConfigDict(from_attributes=True, protected_namespaces=())
 
+    id: int
     model_name: str
     category: Category
     priority: Priority
@@ -56,6 +59,14 @@ class AnalysisRead(BaseModel):
     reasoning: str
     requires_human_review: bool
     review_status: ReviewStatus
+    created_at: datetime
+
+
+class NoteRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    content: str
     created_at: datetime
 
 
@@ -71,7 +82,37 @@ class RequestDetail(BaseModel):
     imported_at: datetime
     filename: str
     analysis: AnalysisRead | None
+    # Replaced results, newest first.
+    earlier_analyses: list[AnalysisRead]
+    notes: list[NoteRead]
+    history: list[AuditEntry]
 
 
 class RequestUpdate(BaseModel):
-    status: RequestStatus
+    """Only the values to change."""
+
+    status: RequestStatus | None = None
+    category: Category | None = None
+    priority: Priority | None = None
+
+    @model_validator(mode="after")
+    def check_not_empty(self) -> Self:
+        if not self.model_dump(exclude_none=True):
+            raise ValueError("Give a status, category or priority.")
+        return self
+
+
+class ReviewCreate(BaseModel):
+    # The result the person looked at, in case a newer one has replaced it.
+    analysis_id: int
+    # "pending" takes an earlier decision back.
+    decision: Literal[ReviewStatus.ACCEPTED, ReviewStatus.REJECTED, ReviewStatus.PENDING]
+
+
+class NoteCreate(BaseModel):
+    content: Annotated[
+        str,
+        StringConstraints(
+            strip_whitespace=True, min_length=1, max_length=5_000, pattern=r"^[^\x00]*$"
+        ),
+    ]

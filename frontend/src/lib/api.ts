@@ -4,6 +4,7 @@ import type {
   ActionItem,
   AnalysisOverview,
   ApprovalStatus,
+  AuditPage,
   DashboardBreakdown,
   DashboardSummary,
   Health,
@@ -68,3 +69,5 @@ export const getReport = (id: string) => getOne<ReportDetail>("/reports", id);
 
 export const getActions = (status: ApprovalStatus | null) =>
   get<ActionItem[]>(`/actions${status ? `?approval_status=${status}` : ""}`);
+
+export const getAudit = (query: string) => get<AuditPage>(`/audit?${query}`);

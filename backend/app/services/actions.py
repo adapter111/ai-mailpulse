@@ -1,8 +1,10 @@
 from sqlalchemy import Select, select
 from sqlalchemy.orm import Session
 
-from app.models import ActionItem, AuditLog, BusinessReport, Import, User
+from app.models import ActionItem, BusinessReport, Import, User
 from app.models.enums import ApprovalStatus
+from app.schemas.audit import EntityType
+from app.services import audit
 
 LIST_LIMIT = 200
 
@@ -34,15 +36,14 @@ def decide(
     if action is None:
         return None
     if action.approval_status != approval_status:
-        session.add(
-            AuditLog(
-                user_id=user.id,
-                entity_type="action",
-                entity_id=action.id,
-                action="approval_changed",
-                old_value={"approval_status": action.approval_status},
-                new_value={"approval_status": approval_status},
-            )
+        audit.record(
+            session,
+            user.id,
+            EntityType.ACTION,
+            action.id,
+            "approval_changed",
+            old={"approval_status": action.approval_status},
+            new={"approval_status": approval_status},
         )
         action.approval_status = approval_status
     session.commit()

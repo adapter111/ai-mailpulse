@@ -6,6 +6,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCreatedAt, formatDay } from "@/lib/labels";
+import { cn } from "@/lib/utils";
 import type { ReportDetail } from "@/types/api";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -54,7 +55,7 @@ export function ReportView({ report }: { report: ReportDetail }) {
               key={format}
               href={`/api/reports/${report.id}/export?format=${format}`}
               download
-              className={buttonVariants({ variant: "outline" })}
+              className={cn(buttonVariants({ variant: "outline" }))}
             >
               <Download aria-hidden />
               {format === "pdf" ? "PDF" : "Markdown"}

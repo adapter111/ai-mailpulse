@@ -10,10 +10,13 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
-from app.models import AIAnalysis, CustomerRequest, Import, User
-from app.models.enums import AnalysisStatus, ConfidenceLevel, Priority
+from app.models import AIAnalysis, AuditLog, CustomerRequest, Import, User
+from app.models.enums import AnalysisStatus, ConfidenceLevel, Priority, ReviewStatus
 from app.schemas.analysis import AnalysisJob, AnalysisOverview, Classification
+from app.schemas.audit import EntityType
+from app.services import audit
 from app.services.gemini import AIResult, AIServiceError, Classifier
+from app.services.requests import lock_request
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +26,10 @@ SessionFactory = Callable[[], AbstractContextManager[Session]]
 
 
 class AlreadyRunning(Exception):
+    pass
+
+
+class NoValidAnswer(Exception):
     pass
 
 
@@ -123,6 +130,65 @@ def analyze_batch(
         completed += 1
     session.commit()
     return completed, len(requests) - completed
+
+
+def analyze_again(
+    session: Session, user: User, classifier: Classifier, request_id: int
+) -> CustomerRequest | None:
+    """Ask the AI about one request now, even if it has a result. Earlier results are kept.
+
+    Returns None if there is no such request. Raises NoValidAnswer if the AI's answer can't
+    be used; nothing changes then.
+    """
+    user_id = user.id
+    message = session.scalar(
+        select(CustomerRequest.customer_message)
+        .join(Import)
+        .where(CustomerRequest.id == request_id, Import.user_id == user_id)
+    )
+    # Don't keep a database transaction open while waiting for the AI.
+    session.commit()
+    if message is None:
+        return None
+    result = classifier.classify([message])[0]
+    if result is None:
+        raise NoValidAnswer
+
+    request = lock_request(session, user, request_id)
+    if request is None:
+        return None
+    old = {"category": request.category, "priority": request.priority}
+    for field in _find_replaceable_fields(session, request_id):
+        setattr(request, field, None)
+    _save_result(session, request, classifier.model, result)
+    audit.record(
+        session,
+        user_id,
+        EntityType.REQUEST,
+        request_id,
+        "analyzed_again",
+        old=old,
+        new={"category": request.category, "priority": request.priority},
+    )
+    session.commit()
+    return request
+
+
+def _find_replaceable_fields(session: Session, request_id: int) -> set[str]:
+    """Which of category and priority came from the AI and were never confirmed by a person."""
+    reviews = set(
+        session.scalars(select(AIAnalysis.review_status).where(AIAnalysis.request_id == request_id))
+    )
+    if not reviews or reviews & {ReviewStatus.ACCEPTED, ReviewStatus.MODIFIED}:
+        return set()
+    changes = set(
+        session.scalars(
+            select(AuditLog.action).where(
+                AuditLog.entity_type == EntityType.REQUEST, AuditLog.entity_id == request_id
+            )
+        )
+    )
+    return {field for field in ("category", "priority") if f"{field}_changed" not in changes}
 
 
 def select_request_ids(session: Session, user: User, limit: int | None) -> list[int]:

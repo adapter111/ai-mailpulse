@@ -1,20 +1,31 @@
+from datetime import UTC, datetime
 from math import ceil
 
 from sqlalchemy import Select, and_, func, or_, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session, aliased
 
-from app.models import AIAnalysis, AuditLog, CustomerRequest, Import, User
-from app.models.enums import RequestStatus, ReviewStatus
+from app.models import AIAnalysis, CustomerRequest, Import, RequestNote, User
+from app.models.enums import ReviewStatus
+from app.schemas.audit import EntityType
 from app.schemas.requests import (
     AnalysisRead,
+    NoteRead,
     RequestDetail,
     RequestFilters,
     RequestListItem,
     RequestPage,
+    RequestUpdate,
+    ReviewCreate,
 )
+from app.services import audit
 
 PAGE_SIZE = 25
+
+
+class OutdatedReview(Exception):
+    """The reviewed AI result isn't the latest one."""
+
 
 # A request can be analyzed more than once; only its latest analysis counts.
 LatestAnalysis = aliased(
@@ -80,13 +91,26 @@ def list_requests(session: Session, user: User, filters: RequestFilters, page: i
 
 def get_request(session: Session, user: User, request_id: int) -> RequestDetail | None:
     row = session.execute(
-        with_latest_analysis(select(CustomerRequest, LatestAnalysis, Import.filename), user).where(
+        with_latest_analysis(select(CustomerRequest, Import.filename), user).where(
             CustomerRequest.id == request_id
         )
     ).one_or_none()
     if row is None:
         return None
-    request, analysis, filename = row
+    request, filename = row
+    analyses = [
+        AnalysisRead.model_validate(analysis)
+        for analysis in session.scalars(
+            select(AIAnalysis)
+            .where(AIAnalysis.request_id == request_id)
+            .order_by(AIAnalysis.id.desc())
+        )
+    ]
+    notes = session.scalars(
+        select(RequestNote)
+        .where(RequestNote.request_id == request_id)
+        .order_by(RequestNote.id.desc())
+    )
     return RequestDetail(
         id=request.id,
         external_id=request.external_id,
@@ -98,38 +122,128 @@ def get_request(session: Session, user: User, request_id: int) -> RequestDetail 
         submitted_at=request.submitted_at,
         imported_at=request.created_at,
         filename=filename,
-        analysis=AnalysisRead.model_validate(analysis) if analysis else None,
+        analysis=analyses[0] if analyses else None,
+        earlier_analyses=analyses[1:],
+        notes=[NoteRead.model_validate(note) for note in notes],
+        history=audit.get_history(session, EntityType.REQUEST, request_id),
     )
 
 
-def change_status(
-    session: Session, user: User, request_id: int, status: RequestStatus
+def update_request(
+    session: Session, user: User, request_id: int, changes: RequestUpdate
 ) -> RequestDetail | None:
-    """Change the status and record who changed it. Returns None if there is no such request."""
-    request = session.scalar(
+    """Change values and record who changed them. Returns None if there is no such request."""
+    request = lock_request(session, user, request_id)
+    if request is None:
+        return None
+    changed = _set_values(session, user, request, changes.model_dump(exclude_none=True))
+    analysis = _get_latest_analysis(session, request_id)
+    # Choosing a category or priority yourself is also a review of the AI's choice.
+    if (
+        analysis
+        and changed & {"category", "priority"}
+        and analysis.review_status != ReviewStatus.REJECTED
+    ):
+        matches = (request.category, request.priority) == (analysis.category, analysis.priority)
+        _set_review(
+            session, user, analysis, ReviewStatus.ACCEPTED if matches else ReviewStatus.MODIFIED
+        )
+    session.commit()
+    return get_request(session, user, request_id)
+
+
+def review_analysis(
+    session: Session, user: User, request_id: int, review: ReviewCreate
+) -> RequestDetail | None:
+    """Accept or reject the latest AI result, or take the decision back.
+
+    Accepting uses the AI's category and priority. Rejecting leaves the current ones.
+    """
+    request = lock_request(session, user, request_id)
+    if request is None:
+        return None
+    analysis = _get_latest_analysis(session, request_id)
+    if analysis is None or analysis.id != review.analysis_id:
+        raise OutdatedReview
+    if review.decision == ReviewStatus.ACCEPTED:
+        suggested = {"category": analysis.category, "priority": analysis.priority}
+        _set_values(session, user, request, suggested)
+    _set_review(session, user, analysis, review.decision)
+    session.commit()
+    return get_request(session, user, request_id)
+
+
+def add_note(session: Session, user: User, request_id: int, content: str) -> RequestDetail | None:
+    request = lock_request(session, user, request_id)
+    if request is None:
+        return None
+    session.add(RequestNote(request_id=request.id, user_id=user.id, content=content))
+    audit.record(session, user.id, EntityType.REQUEST, request.id, "note_added")
+    session.commit()
+    return get_request(session, user, request_id)
+
+
+def lock_request(session: Session, user: User, request_id: int) -> CustomerRequest | None:
+    """Get a request for changing. Two changes at once must each log the right old value."""
+    return session.scalar(
         select(CustomerRequest)
         .join(Import)
         .where(CustomerRequest.id == request_id, Import.user_id == user.id)
-        # Two changes at once must each be logged with the right old value.
         .with_for_update(of=CustomerRequest)
         .execution_options(populate_existing=True)
     )
-    if request is None:
-        return None
-    if request.status != status:
-        session.add(
-            AuditLog(
-                user_id=user.id,
-                entity_type="request",
-                entity_id=request.id,
-                action="status_changed",
-                old_value={"status": request.status},
-                new_value={"status": status},
+
+
+def _get_latest_analysis(session: Session, request_id: int) -> AIAnalysis | None:
+    return session.scalar(
+        select(AIAnalysis)
+        .where(AIAnalysis.request_id == request_id)
+        .order_by(AIAnalysis.id.desc())
+        .limit(1)
+        .execution_options(populate_existing=True)
+    )
+
+
+def _set_values(
+    session: Session, user: User, request: CustomerRequest, values: dict[str, str]
+) -> set[str]:
+    """Set the values that differ and log each one. Returns the names of those changed."""
+    changed = set()
+    for field, value in values.items():
+        old = getattr(request, field)
+        if old != value:
+            audit.record(
+                session,
+                user.id,
+                EntityType.REQUEST,
+                request.id,
+                f"{field}_changed",
+                old={field: old},
+                new={field: value},
             )
-        )
-        request.status = status
-    session.commit()
-    return get_request(session, user, request_id)
+            setattr(request, field, value)
+            changed.add(field)
+    return changed
+
+
+def _set_review(
+    session: Session, user: User, analysis: AIAnalysis, review_status: ReviewStatus
+) -> None:
+    if analysis.review_status == review_status:
+        return
+    audit.record(
+        session,
+        user.id,
+        EntityType.REQUEST,
+        analysis.request_id,
+        "review_changed",
+        old={"review_status": analysis.review_status},
+        new={"review_status": review_status},
+    )
+    reviewed = review_status != ReviewStatus.PENDING
+    analysis.review_status = review_status
+    analysis.reviewed_by = user.id if reviewed else None
+    analysis.reviewed_at = datetime.now(UTC) if reviewed else None
 
 
 def _conditions(filters: RequestFilters) -> list:

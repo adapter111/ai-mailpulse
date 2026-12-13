@@ -1,28 +1,69 @@
 import { PriorityBadge, ReviewBadge } from "@/components/requests/badges";
-import { StatusSelect } from "@/components/requests/status-select";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { categoryLabels, formatSentAt, sentimentLabels } from "@/lib/labels";
-import type { RequestDetail } from "@/types/api";
+import { NoteForm } from "@/components/requests/note-form";
+import { ReviewControls } from "@/components/requests/review-controls";
+import { ValueSelect } from "@/components/requests/value-select";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { describeEntry } from "@/lib/audit";
+import {
+  categoryLabels,
+  formatCreatedAt,
+  formatSentAt,
+  reviewLabels,
+  sentimentLabels,
+} from "@/lib/labels";
+import type { Analysis, RequestDetail } from "@/types/api";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd>{children}</dd>
+      <dd className="break-words">{children}</dd>
     </div>
   );
 }
 
+function AnalysisFields({ analysis }: { analysis: Analysis }) {
+  return (
+    <dl className="grid grid-cols-2 gap-5 sm:grid-cols-4">
+      <Field label="Category">{categoryLabels[analysis.category]}</Field>
+      <Field label="Priority">
+        <PriorityBadge priority={analysis.priority} />
+      </Field>
+      <Field label="Sentiment">{sentimentLabels[analysis.sentiment]}</Field>
+      <Field label="Confidence">
+        <span className="capitalize">{analysis.confidence_level}</span>
+      </Field>
+      <div className="col-span-full flex flex-col gap-5">
+        <Field label="Summary">{analysis.summary}</Field>
+        <Field label="Suggested action">{analysis.suggested_action}</Field>
+        <Field label="Why">{analysis.reasoning}</Field>
+      </div>
+    </dl>
+  );
+}
+
 export function RequestDetails({ request }: { request: RequestDetail }) {
-  const { analysis } = request;
+  const { analysis, earlier_analyses: earlier, notes, history } = request;
 
   return (
     <>
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className="flex flex-col gap-3">
         <h1 className="text-2xl font-semibold tracking-tight break-all">
           {request.external_id ?? `Request ${request.id}`}
         </h1>
-        <StatusSelect id={request.id} status={request.status} />
+        <div className="flex flex-wrap gap-x-6 gap-y-2">
+          <ValueSelect id={request.id} field="status" value={request.status} />
+          <ValueSelect id={request.id} field="category" value={request.category} />
+          <ValueSelect id={request.id} field="priority" value={request.priority} />
+        </div>
       </header>
 
       <Card>
@@ -39,43 +80,91 @@ export function RequestDetails({ request }: { request: RequestDetail }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>AI analysis</CardTitle>
+          <CardTitle>AI suggestion</CardTitle>
           {analysis && (
             <CardDescription>
-              By {analysis.model_name}. Check it before acting on it.
+              By {analysis.model_name}, {formatCreatedAt(analysis.created_at)}. Accept it, or choose
+              another category or priority above.
             </CardDescription>
+          )}
+          {analysis?.requires_human_review && analysis.review_status === "pending" && (
+            <CardAction>
+              <ReviewBadge />
+            </CardAction>
           )}
         </CardHeader>
         <CardContent>
           {analysis ? (
-            <dl className="grid gap-5 sm:grid-cols-4">
-              <Field label="Category">
-                {request.category ? categoryLabels[request.category] : "–"}
-              </Field>
-              <Field label="Priority">
-                <PriorityBadge priority={request.priority} />
-              </Field>
-              <Field label="Sentiment">{sentimentLabels[analysis.sentiment]}</Field>
-              <Field label="Confidence">
-                <span className="capitalize">{analysis.confidence_level}</span>
-              </Field>
-              <div className="flex flex-col gap-5 sm:col-span-4">
-                <Field label="Summary">{analysis.summary}</Field>
-                <Field label="Suggested action">{analysis.suggested_action}</Field>
-                <Field label="Why">{analysis.reasoning}</Field>
-                {analysis.requires_human_review && analysis.review_status === "pending" && (
-                  <Field label="Review">
-                    <ReviewBadge />
-                  </Field>
-                )}
-              </div>
-            </dl>
+            <AnalysisFields analysis={analysis} />
           ) : (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-muted-foreground">
               {request.analysis_status === "failed"
-                ? "The AI gave no valid answer for this message. Run the analysis again from the dashboard."
-                : "Not analyzed yet. You can start an analysis from the dashboard."}
+                ? "The AI gave no valid answer for this message. You can try again."
+                : "Not analyzed yet."}
             </p>
+          )}
+          {earlier.length > 0 && (
+            <details className="mt-5 border-t pt-4">
+              <summary className="cursor-pointer">Earlier results ({earlier.length})</summary>
+              <ul className="mt-4 flex flex-col gap-6">
+                {earlier.map((item) => (
+                  <li key={item.id} className="flex flex-col gap-3 border-l-2 pl-4">
+                    <p className="text-muted-foreground">
+                      {item.model_name}, {formatCreatedAt(item.created_at)}.{" "}
+                      {reviewLabels[item.review_status]}.
+                    </p>
+                    <AnalysisFields analysis={item} />
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </CardContent>
+        <CardFooter>
+          <ReviewControls id={request.id} analysis={analysis} />
+        </CardFooter>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Notes</CardTitle>
+          <CardDescription>Only for your team. Notes aren&apos;t sent to the AI.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-5">
+          <NoteForm id={request.id} />
+          {notes.length > 0 && (
+            <ul className="flex flex-col gap-4">
+              {notes.map((note) => (
+                <li key={note.id} className="flex flex-col gap-1">
+                  <p className="text-xs text-muted-foreground">
+                    {formatCreatedAt(note.created_at)}
+                  </p>
+                  <p className="break-words whitespace-pre-wrap">{note.content}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>History</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {history.length > 0 ? (
+            <ol className="flex flex-col gap-2">
+              {history.map((entry) => (
+                <li key={entry.id} className="flex flex-col sm:flex-row sm:gap-4">
+                  <span className="w-44 shrink-0 text-muted-foreground tabular-nums">
+                    {formatCreatedAt(entry.created_at)}
+                  </span>
+                  {describeEntry(entry)}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="text-muted-foreground">No changes yet.</p>
           )}
         </CardContent>
       </Card>

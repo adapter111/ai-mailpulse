@@ -1,7 +1,7 @@
 import Link from "next/link";
 
+import { PageLinks } from "@/components/page-links";
 import { PriorityBadge, ReviewBadge } from "@/components/requests/badges";
-import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import {
   Table,
@@ -43,17 +43,6 @@ export async function RequestTable({ filters }: { filters: URLSearchParams }) {
       </p>
     );
   }
-
-  const pageLink = (page: number, label: string, enabled: boolean) => {
-    if (!enabled) return null;
-    const query = new URLSearchParams(filters);
-    query.set("page", String(page));
-    return (
-      <Link href={`/requests?${query}`} className={buttonVariants({ variant: "outline" })}>
-        {label}
-      </Link>
-    );
-  };
 
   return (
     <Card>
@@ -104,10 +93,7 @@ export async function RequestTable({ filters }: { filters: URLSearchParams }) {
           {data.total.toLocaleString("en")} {data.total === 1 ? "request" : "requests"}, page{" "}
           {data.page} of {data.pages}
         </span>
-        <nav aria-label="Pages" className="flex gap-2">
-          {pageLink(data.page - 1, "Previous", data.page > 1)}
-          {pageLink(data.page + 1, "Next", data.page < data.pages)}
-        </nav>
+        <PageLinks path="/requests" filters={filters} page={data.page} pages={data.pages} />
       </CardFooter>
     </Card>
   );
