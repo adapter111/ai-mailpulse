@@ -25,14 +25,15 @@ Keep `data/sample_small.csv` for the live part. It has 10 messages and normally 
 | 5 | Choose a request about a hot battery or an electric shock. It opens beside the list | The AI explains its choice, and a person is asked to check it |
 | 6 | Click **Accept**, set the status to **In progress** and add a note | The history at the bottom records each step |
 | 7 | Open another request and change its priority | The AI's suggestion stays visible beside the correction |
-| 8 | Go back to the **Dashboard** | Fewer requests **need a person** |
-| 9 | Open **Reports**, choose `sample_requests.csv` and click **Create report** | This takes one Gemini call. Download it as PDF |
-| 10 | Open **Actions** and approve one action | Nothing happens without approval |
-| 11 | Open the **Log** | It shows every decision made during the demo |
+| 8 | Open **Learning** | The correction is in the list, and the AI gets it as an example with the next analysis |
+| 9 | Go back to the **Dashboard** | Fewer requests **need a person** |
+| 10 | Open **Reports**, choose `sample_requests.csv` and click **Create report** | This takes one Gemini call. Download it as PDF |
+| 11 | Open **Actions** and approve one action | Nothing happens without approval |
+| 12 | Open the **Log** | It shows every decision made during the demo |
 
 ## If something goes wrong
 
 - **The Gemini limit is reached:** finished results are kept. Continue with the data you analyzed in
   advance.
-- **There is no internet:** steps 1, 3 to 8, 10 and 11 still work with that data. Only new analyses
-  and reports need Gemini. For step 10, create a report beforehand.
+- **There is no internet:** steps 1, 3 to 9, 11 and 12 still work with that data. Only new analyses
+  and reports need Gemini. For step 11, create a report beforehand.

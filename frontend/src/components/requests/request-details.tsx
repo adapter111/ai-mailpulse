@@ -102,8 +102,10 @@ export function RequestDetails({
           <CardTitle>AI suggestion</CardTitle>
           {analysis && (
             <CardDescription>
-              By {analysis.model_name}, {formatCreatedAt(analysis.created_at)}. Accept it, or choose
-              another category or priority above.
+              By {analysis.model_name}, {formatCreatedAt(analysis.created_at)}
+              {analysis.example_count > 0 &&
+                `, with ${analysis.example_count} of your corrections as ${analysis.example_count === 1 ? "an example" : "examples"}`}
+              . Accept it, or choose another category or priority above.
             </CardDescription>
           )}
           {analysis?.requires_human_review && analysis.review_status === "pending" && (

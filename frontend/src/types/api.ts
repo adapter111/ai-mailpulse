@@ -123,6 +123,8 @@ export type Analysis = {
   translation: string | null;
   requires_human_review: boolean;
   review_status: ReviewStatus;
+  /** How many earlier corrections the AI got as examples. */
+  example_count: number;
   created_at: string;
 };
 
@@ -252,4 +254,40 @@ export type ReportDetail = ReportSummary & {
     unverified_numbers: string[];
   };
   actions: ActionItem[];
+};
+
+/** A request where a person changed the AI's category or priority. */
+export type Correction = {
+  request_id: number;
+  external_id: string | null;
+  customer_message: string;
+  summary: string;
+  ai_category: Category;
+  ai_priority: Priority;
+  category: Category;
+  priority: Priority;
+  corrected_at: string;
+  use_as_example: boolean;
+  /** Whether it is among the examples the AI gets at the moment. */
+  sent: boolean;
+};
+
+export type Agreement = {
+  reviewed: number;
+  agreed: number;
+  percent: number | null;
+};
+
+export type LearningOverview = {
+  enabled: boolean;
+  example_limit: number;
+  overall: Agreement;
+  category_changes: number;
+  priority_changes: number;
+  rejected: number;
+  by_category: (Agreement & { category: Category })[];
+  without_examples: Agreement;
+  with_examples: Agreement;
+  corrections: Correction[];
+  total_corrections: number;
 };

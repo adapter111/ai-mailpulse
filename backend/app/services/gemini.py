@@ -3,6 +3,7 @@
 import json
 import logging
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -14,7 +15,8 @@ from pydantic import BaseModel, ValidationError
 from app.core.config import Settings
 from app.schemas.analysis import Classification
 from app.schemas.reports import ReportDraft
-from app.services.prompts import CLASSIFICATION_PROMPT, REPORT_PROMPT
+from app.services.learning import Example
+from app.services.prompts import CLASSIFICATION_PROMPT, CORRECTIONS_PROMPT, REPORT_PROMPT
 
 logger = logging.getLogger(__name__)
 
@@ -33,12 +35,16 @@ class AIResult:
     classification: Classification
     # What the AI returned for this message, before validation.
     raw: dict[str, Any]
+    # How many corrections it got as examples.
+    example_count: int = 0
 
 
 class Classifier(Protocol):
     model: str
 
-    def classify(self, messages: list[str]) -> list[AIResult | None]:
+    def classify(
+        self, messages: list[str], examples: Sequence[Example] = ()
+    ) -> list[AIResult | None]:
         """One result per message, in order. None where the AI gave no valid answer."""
         ...
 
@@ -71,26 +77,36 @@ class GeminiClient:
             ),
         )
 
-    def classify(self, messages: list[str]) -> list[AIResult | None]:
-        prompt = json.dumps(
-            [{"id": number, "text": text} for number, text in enumerate(messages, start=1)],
-            ensure_ascii=False,
-        )
+    def classify(
+        self, messages: list[str], examples: Sequence[Example] = ()
+    ) -> list[AIResult | None]:
+        prompt = [
+            json.dumps(
+                [{"id": number, "text": text} for number, text in enumerate(messages, start=1)],
+                ensure_ascii=False,
+            )
+        ]
+        instructions = CLASSIFICATION_PROMPT
+        if examples:
+            prompt.insert(0, _describe_corrections(examples))
+            instructions += CORRECTIONS_PROMPT
         return parse_results(
-            self._generate(prompt, CLASSIFICATION_PROMPT, _Response), len(messages)
+            self._generate(prompt, instructions, _Response), len(messages), len(examples)
         )
 
     def write_report(self, facts: str) -> ReportDraft:
         for _ in range(REPORT_ATTEMPTS):
             try:
                 return ReportDraft.model_validate_json(
-                    self._generate(facts, REPORT_PROMPT, ReportDraft) or ""
+                    self._generate([facts], REPORT_PROMPT, ReportDraft) or ""
                 )
             except ValidationError as error:
                 logger.warning("Rejected a Gemini report: %s problem(s)", error.error_count())
         raise AIServiceError("Gemini didn't return a usable report. Try again.")
 
-    def _generate(self, prompt: str, instructions: str, schema: type[BaseModel]) -> str | None:
+    def _generate(
+        self, prompt: list[str], instructions: str, schema: type[BaseModel]
+    ) -> str | None:
         time.sleep(max(0.0, self._next_call - time.monotonic()))
         self._next_call = time.monotonic() + self._seconds_between_calls
         try:
@@ -115,7 +131,21 @@ class GeminiClient:
         return response.text
 
 
-def parse_results(text: str | None, count: int) -> list[AIResult | None]:
+def _describe_corrections(examples: Sequence[Example]) -> str:
+    return json.dumps(
+        [
+            {
+                "text": example.message,
+                "yours": {"category": example.ai_category, "priority": example.ai_priority},
+                "correct": {"category": example.category, "priority": example.priority},
+            }
+            for example in examples
+        ],
+        ensure_ascii=False,
+    )
+
+
+def parse_results(text: str | None, count: int, example_count: int = 0) -> list[AIResult | None]:
     """Validate each result separately, so one bad answer doesn't discard the rest."""
     results: list[AIResult | None] = [None] * count
     try:
@@ -141,7 +171,7 @@ def parse_results(text: str | None, count: int) -> list[AIResult | None]:
             continue
         seen.add(number)
         raw = {key: value for key, value in item.items() if key != "id"}
-        results[number - 1] = AIResult(Classification.model_validate(raw), raw)
+        results[number - 1] = AIResult(Classification.model_validate(raw), raw, example_count)
     return results
 
 

@@ -58,6 +58,10 @@ export function describeEntry(entry: AuditEntry): string {
       return "Deleted for good";
     case "restored":
       return "Restored from the bin";
+    case "example_allowed":
+      return "Correction allowed as an example for the AI";
+    case "example_refused":
+      return "Correction no longer used as an example for the AI";
     case "report_generated":
       return "Report created";
     case "approval_changed": {

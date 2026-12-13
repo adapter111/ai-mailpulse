@@ -122,9 +122,9 @@ def test_stop_keeps_finished_batches(
     add_requests(session, *(f"message {number}" for number in range(25)))
     answer = classifier.classify
 
-    def stop_during_first_batch(messages):
+    def stop_during_first_batch(messages, examples):
         client.post("/api/analysis/stop")
-        return answer(messages)
+        return answer(messages, examples)
 
     classifier.classify = stop_during_first_batch
     overview = start(client)

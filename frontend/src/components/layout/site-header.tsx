@@ -13,6 +13,7 @@ const pages = [
   { label: "Imports", href: "/imports" },
   { label: "Reports", href: "/reports" },
   { label: "Actions", href: "/actions" },
+  { label: "Learning", href: "/learning" },
   { label: "Log", href: "/audit" },
   { label: "Bin", href: "/bin" },
 ];
@@ -26,7 +27,7 @@ function PageLinks({ pathname }: { pathname: string | null }) {
         href={href}
         aria-current={current ? "page" : undefined}
         className={cn(
-          "rounded-full px-3.5 py-2 text-[0.9375rem] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+          "rounded-full px-2.5 py-2 sm:px-3.5 text-[0.9375rem] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
           current && "bg-muted text-foreground",
         )}
       >

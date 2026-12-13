@@ -75,6 +75,8 @@ class AnalysisRead(BaseModel):
     translation: str | None
     requires_human_review: bool
     review_status: ReviewStatus
+    # How many earlier corrections the AI got as examples.
+    example_count: int
     created_at: datetime
 
 

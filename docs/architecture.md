@@ -18,6 +18,7 @@ flowchart TD
     Stats --> Report["Gemini: write the report text"]
     Report --> Actions["Person approves or rejects actions"]
     Review --> Audit[("audit_logs")]
+    Review -->|corrections as examples| Classify
     Actions --> Audit
 ```
 
@@ -35,7 +36,7 @@ knows the database password and the Gemini key.
 | `app/core/` | Settings and database connection |
 
 Only `app/services/gemini.py` calls Gemini, so changing the AI provider means changing that file.
-Both prompts are in `app/services/prompts.py`.
+The prompts are in `app/services/prompts.py`.
 
 ## Frontend
 
@@ -86,6 +87,18 @@ so one bad answer doesn't spoil the other nine. Identical messages are sent only
 **Languages.** The AI also returns each message's language and an English translation. Summaries and
 reports are always in English, so the rest of the app doesn't depend on the customer's language. An
 unusable language code becomes "unknown" instead of failing the whole result.
+
+**Learning from corrections.** When a person changes the AI's category or priority, the app keeps both
+answers. The 10 newest corrections go along with every classification call.
+
+- They are sent as data next to the messages, never as part of the instructions, because they contain
+  text written by customers.
+- A request that is analyzed again doesn't get its own correction, which would give the answer away.
+- The prompt doesn't let a correction lower the priority of a message about health or safety.
+- A result that a person corrected or rejected isn't reused for identical messages.
+- Each result stores how many examples it got. The Learning page uses this to compare results with and
+  without examples. This isn't a controlled test: the two groups contain different messages, and only
+  reviewed results count.
 
 **Long runs.** An analysis runs in the background and saves after every batch. Stopping it, or
 reaching the API limit, loses nothing that was finished.

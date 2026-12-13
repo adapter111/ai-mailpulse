@@ -26,6 +26,8 @@ class User(CreatedAt, Base):
     email: Mapped[str] = mapped_column(String(320), unique=True)
     # Empty for the built-in demo user: the MVP has no login.
     password_hash: Mapped[str | None] = mapped_column(String(255))
+    # Whether the AI gets this person's corrections as examples.
+    learning_enabled: Mapped[bool] = mapped_column(server_default="true")
 
 
 class Import(CreatedAt, Deletable, Base):
@@ -129,6 +131,10 @@ class AIAnalysis(CreatedAt, Base):
     )
     reviewed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     reviewed_at: Mapped[datetime | None]
+    # Whether a correction of this result may be an example. See `app/services/learning.py`.
+    use_as_example: Mapped[bool] = mapped_column(server_default="true")
+    # How many examples the AI got for this result.
+    example_count: Mapped[int] = mapped_column(server_default="0")
 
     request: Mapped[CustomerRequest] = relationship(back_populates="analyses")
 

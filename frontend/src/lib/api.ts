@@ -10,6 +10,7 @@ import type {
   DashboardSummary,
   Health,
   ImportRecord,
+  LearningOverview,
   RequestDetail,
   ReportDetail,
   ReportSummary,
@@ -75,5 +76,7 @@ export const getActions = (status: ApprovalStatus | null) =>
   get<ActionItem[]>(`/actions${status ? `?approval_status=${status}` : ""}`);
 
 export const getAudit = (query: string) => get<AuditPage>(`/audit?${query}`);
+
+export const getLearning = () => get<LearningOverview>("/learning");
 
 export const getBin = () => get<BinItem[]>("/bin");

@@ -14,7 +14,7 @@ from app.models import AIAnalysis, CustomerRequest, Import, User
 from app.models.enums import AnalysisStatus, ConfidenceLevel, Priority, ReviewStatus
 from app.schemas.analysis import AnalysisJob, AnalysisOverview, Classification
 from app.schemas.audit import EntityType
-from app.services import audit
+from app.services import audit, learning
 from app.services.bin import live_request
 from app.services.gemini import AIResult, AIServiceError, Classifier
 from app.services.requests import lock_request
@@ -110,17 +110,21 @@ def analyze_batch(
     # Identical messages get the same result, so each text is sent only once.
     messages = {request.content_hash: request.customer_message for request in requests}
     results = _find_saved_results(session, classifier.model, list(messages))
+    # Every request in a run belongs to the same person.
+    examples = learning.get_examples(session, requests[0].import_.user_id) if requests else []
     # Don't keep a database transaction open while waiting for the AI.
     session.commit()
 
     missing = [key for key in messages if key not in results]
     if missing:
-        answers = classifier.classify([messages[key] for key in missing])
+        answers = classifier.classify([messages[key] for key in missing], examples)
         results |= {key: answer for key, answer in zip(missing, answers, strict=True) if answer}
     # One message can spoil a whole answer, so whatever is left is retried on its own.
     if len(missing) > 1:
         for key in missing:
-            if key not in results and (answer := classifier.classify([messages[key]])[0]):
+            if key in results:
+                continue
+            if answer := classifier.classify([messages[key]], examples)[0]:
                 results[key] = answer
 
     completed = 0
@@ -149,11 +153,12 @@ def analyze_again(
         .join(Import)
         .where(CustomerRequest.id == request_id, Import.user_id == user_id, live_request)
     )
+    examples = learning.get_examples(session, user_id, without_request=request_id)
     # Don't keep a database transaction open while waiting for the AI.
     session.commit()
     if message is None:
         return None
-    result = classifier.classify([message])[0]
+    result = classifier.classify([message], examples)[0]
     if result is None:
         raise NoValidAnswer
 
@@ -227,16 +232,25 @@ def get_overview(
 
 
 def _find_saved_results(session: Session, model: str, hashes: list[str]) -> dict[str, AIResult]:
+    """Results for the same messages, except where a person disagreed with the latest one."""
     rows = session.execute(
-        select(CustomerRequest.content_hash, AIAnalysis.raw_response)
+        select(
+            CustomerRequest.content_hash,
+            AIAnalysis.raw_response,
+            AIAnalysis.example_count,
+            AIAnalysis.review_status,
+        )
         .join(AIAnalysis)
         .where(CustomerRequest.content_hash.in_(hashes), AIAnalysis.model_name == model)
         .order_by(AIAnalysis.id)
     )
     results = {}
-    for key, raw in rows:
+    for key, raw, example_count, review_status in rows:
+        if review_status in (ReviewStatus.MODIFIED, ReviewStatus.REJECTED):
+            results.pop(key, None)
+            continue
         try:
-            results[key] = AIResult(Classification.model_validate(raw), raw)
+            results[key] = AIResult(Classification.model_validate(raw), raw, example_count)
         except ValidationError:
             # Saved under older rules, so it needs a fresh analysis.
             continue
@@ -252,7 +266,13 @@ def _save_result(session: Session, request: CustomerRequest, model: str, result:
         or classification.confidence_level == ConfidenceLevel.LOW
     )
     session.add(
-        AIAnalysis(request_id=request.id, model_name=model, raw_response=result.raw, **values)
+        AIAnalysis(
+            request_id=request.id,
+            model_name=model,
+            raw_response=result.raw,
+            example_count=result.example_count,
+            **values,
+        )
     )
     request.analysis_status = AnalysisStatus.COMPLETED
     # Keep anything a person has already set.

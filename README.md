@@ -16,8 +16,10 @@ AI suggests; a person decides.
 3. **Explore:** the dashboard opens with the biggest change. Requests can be searched and filtered,
    with open and resolved ones in separate tabs, and open beside the list.
 4. **Review:** accept, correct or reject each AI result, change the status and add notes.
-5. **Report:** creates a summary with problems, risks and recommendations, as PDF or Markdown.
-6. **Act:** suggested tasks wait on the Actions page until someone approves or rejects them.
+5. **Learn:** your corrections go along as examples with new analyses. The Learning page shows how often
+   people agree with the AI, and lets you choose which corrections it gets.
+6. **Report:** creates a summary with problems, risks and recommendations, as PDF or Markdown.
+7. **Act:** suggested tasks wait on the Actions page until someone approves or rejects them.
 
 An audit log records changes and decisions. Deleted imports, requests, reports and log entries stay
 in a bin for one day, where they can be restored or deleted for good. Requests, log entries and items
@@ -28,6 +30,8 @@ in the bin can be selected and deleted together. The app has a light and a dark 
 | ![The list of requests, with one open beside it](screenshots/request.png) | ![A report with a summary, key problems, trends and risks](screenshots/report.png) |
 | **Suggested actions** | **Dark mode** |
 | ![Suggested tasks waiting for approval](screenshots/action-center.png) | ![The dashboard in dark mode](screenshots/dashboard-dark.png) |
+| **Learning from corrections** (with made-up reviews) | |
+| ![How often people agree with the AI, and the corrections it learns from](screenshots/learning.png) | |
 
 ## How it keeps the AI in check
 
@@ -37,6 +41,8 @@ in the bin can be selected and deleted together. The app has a light and a dark 
   once more.
 - **People have the last word.** Critical and low-confidence results are flagged for review, and the
   AI never overwrites a category or priority that a person set or accepted.
+- **Corrections are reused and measured.** The newest ones are sent as examples, and the app compares
+  how often results with and without examples were right.
 - **Messages are treated as data.** The prompt tells the AI to ignore instructions inside them.
 - **The API key stays on the backend** and is never sent to the browser.
 

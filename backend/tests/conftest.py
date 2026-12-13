@@ -1,7 +1,7 @@
 """Tests run on real PostgreSQL, in a separate `<database>_test` database that is
 recreated for every run. Application data is never touched."""
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from contextlib import nullcontext
 from pathlib import Path
 
@@ -19,6 +19,7 @@ from app.main import app
 from app.schemas.analysis import Classification
 from app.services.analysis import AnalysisRunner
 from app.services.gemini import AIResult
+from app.services.learning import Example
 from tests.test_gemini import VALID
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -74,12 +75,17 @@ class FakeClassifier:
 
     def __init__(self) -> None:
         self.calls: list[list[str]] = []
+        # The corrections that came with the latest call.
+        self.examples: list[Example] = []
         self.error: Exception | None = None
         # Values to answer with instead of the usual ones.
         self.changes: dict[str, str] = {}
 
-    def classify(self, messages: list[str]) -> list[AIResult | None]:
+    def classify(
+        self, messages: list[str], examples: Sequence[Example] = ()
+    ) -> list[AIResult | None]:
         self.calls.append(messages)
+        self.examples = list(examples)
         if self.error:
             raise self.error
         if len(messages) > 1 and any("spoiler" in message for message in messages):
@@ -90,7 +96,7 @@ class FakeClassifier:
         if "bad" in message:
             return None
         raw = VALID | ({"priority": "critical"} if "fire" in message else {}) | self.changes
-        return AIResult(Classification.model_validate(raw), raw)
+        return AIResult(Classification.model_validate(raw), raw, len(self.examples))
 
 
 class InlineRunner(AnalysisRunner):
