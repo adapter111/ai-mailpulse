@@ -1,11 +1,11 @@
 # Ops Assistant
 
-[![Tests](https://github.com/adapter111/ai-business-assistant/actions/workflows/tests.yml/badge.svg)](https://github.com/adapter111/ai-business-assistant/actions/workflows/tests.yml)
+[![Tests](https://github.com/adapter111/ai-mailpulse/actions/workflows/tests.yml/badge.svg)](https://github.com/adapter111/ai-mailpulse/actions/workflows/tests.yml)
 
-An AI business operations assistant. It turns a CSV file of customer messages into sorted requests, a dashboard and a business report. The
-AI suggests; a person decides.
+An AI business operations assistant. It turns customer messages from a CSV file or an email inbox into sorted requests, a dashboard and
+a business report. The AI suggests; a person decides.
 
-![Dashboard with the main finding as its headline, a weekly chart, requests to review and a breakdown](screenshots/dashboard.png)
+![Dashboard with the main finding as its headline, a weekly chart and a breakdown by category](screenshots/dashboard.png)
 
 ## What it does
 
@@ -33,8 +33,8 @@ in the bin can be selected and deleted together. The app has a light and a dark 
 | ![The list of requests, with one open beside it](screenshots/request.png) | ![A report with a summary, key problems, trends and risks](screenshots/report.png) |
 | **Suggested actions** | **Dark mode** |
 | ![Suggested tasks waiting for approval](screenshots/action-center.png) | ![The dashboard in dark mode](screenshots/dashboard-dark.png) |
-| **Learning from corrections** (with made-up reviews) | |
-| ![How often people agree with the AI, and the corrections it learns from](screenshots/learning.png) | |
+| **Learning from corrections** (with made-up reviews) | **Email** |
+| ![How often people agree with the AI, and the corrections it learns from](screenshots/learning.png) | ![The Email page, where the address and subject prefix are set](screenshots/email.png) |
 
 ## How it keeps the AI in check
 
@@ -86,6 +86,13 @@ You need:
   open it and click **Initialize**. If you don't want PostgreSQL to start by itself, check the app's
   startup settings. You can also run the server without opening the app, using `pg_ctl`.
 - A [Gemini API key](https://aistudio.google.com/apikey)
+
+**Get the code:**
+
+```bash
+git clone https://github.com/adapter111/ai-mailpulse.git
+cd ai-mailpulse
+```
 
 Start each step in the project folder.
 
@@ -185,7 +192,8 @@ not the sender's address. Checking the inbox itself never calls Gemini.
 Install [Git](https://git-scm.com/download/win), [Python 3.14](https://www.python.org/downloads/),
 [Node.js 26](https://nodejs.org/en/download) and
 [PostgreSQL 18](https://www.postgresql.org/download/windows/). Remember the password you choose for
-PostgreSQL.
+PostgreSQL. Then get the code with
+`git clone https://github.com/adapter111/ai-mailpulse.git`.
 
 Use **Command Prompt** for these steps, not PowerShell, which may block some of the commands. In
 VS Code, choose it from the arrow beside the **+** in the terminal panel. Start each step in the
