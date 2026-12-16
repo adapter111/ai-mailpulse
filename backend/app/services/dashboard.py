@@ -35,17 +35,21 @@ def get_summary(session: Session, user: User) -> DashboardSummary:
     )
 
 
-def get_breakdown(session: Session, user: User, import_id: int | None = None) -> DashboardBreakdown:
-    categories = _count_by(session, user, import_id, CustomerRequest.category)
-    languages = _count_by(session, user, import_id, LatestAnalysis.language)
+def get_breakdown(
+    session: Session,
+    user: User,
+    import_id: int | None = None,
+    request_ids: list[int] | None = None,
+) -> DashboardBreakdown:
+    def count_by(column: ColumnElement) -> dict:
+        return _count_by(session, user, import_id, request_ids, column)
+
+    categories = count_by(CustomerRequest.category)
+    languages = count_by(LatestAnalysis.language)
     return DashboardBreakdown(
         by_category=_shares(Category, categories),
-        by_priority=_shares(
-            Priority, _count_by(session, user, import_id, CustomerRequest.priority)
-        ),
-        by_sentiment=_shares(
-            Sentiment, _count_by(session, user, import_id, LatestAnalysis.sentiment)
-        ),
+        by_priority=_shares(Priority, count_by(CustomerRequest.priority)),
+        by_sentiment=_shares(Sentiment, count_by(LatestAnalysis.sentiment)),
         by_language=_shares(
             sorted(filter(None, languages), key=lambda code: (-languages[code], code)), languages
         ),
@@ -53,9 +57,17 @@ def get_breakdown(session: Session, user: User, import_id: int | None = None) ->
     )
 
 
-def _count_by(session: Session, user: User, import_id: int | None, column: ColumnElement) -> dict:
+def _count_by(
+    session: Session,
+    user: User,
+    import_id: int | None,
+    request_ids: list[int] | None,
+    column: ColumnElement,
+) -> dict:
     rows = session.execute(
-        with_latest_analysis(select(column, func.count()), user, import_id).group_by(column)
+        with_latest_analysis(select(column, func.count()), user, import_id, request_ids).group_by(
+            column
+        )
     )
     return {value: count for value, count in rows}
 

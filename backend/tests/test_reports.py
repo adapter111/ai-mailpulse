@@ -1,4 +1,5 @@
 import json
+from datetime import UTC, datetime
 
 import pytest
 from fastapi.testclient import TestClient
@@ -246,3 +247,42 @@ def test_approved_actions_can_be_done(
         "done",
         "approved",
     ]
+
+
+def test_report_on_the_last_emails(client: TestClient, session: Session, writer: FakeWriter):
+    user = get_current_user(session)
+    emails = Import(user_id=user.id, filename="Email: ops@example.com", source="email")
+    emails.requests = [
+        CustomerRequest(
+            customer_message=f"Email {day}",
+            content_hash=f"{day:064d}",
+            category=category,
+            priority="high",
+            submitted_at=datetime(2026, 12, day, tzinfo=UTC),
+            analyses=[AIAnalysis(model_name="t", raw_response={}, **VALID)],
+        )
+        # The oldest one is the only refund, so it must be left out.
+        for day, category in ((1, "refund"), (3, "delivery"), (2, "delivery"))
+    ]
+    session.add(emails)
+    session.commit()
+
+    response = client.post("/api/reports", json={"import_id": emails.id, "last": 2})
+    assert response.status_code == 201
+    report = response.json()
+    assert report["title"] == "Customer request report: last 2 emails"
+    (facts,) = writer.facts
+    assert facts["figures"]["total_requests"] == 2
+    assert [item["value"] for item in facts["figures"]["by_category"] if item["count"]] == [
+        "delivery"
+    ]
+    assert len(facts["examples"]) == 2
+    entry = session.scalars(select(AuditLog)).one()
+    assert entry.new_value["last"] == 2
+
+
+def test_last_must_be_reasonable(client: TestClient, writer: FakeWriter, import_: Import):
+    for last in (0, 101):
+        response = client.post("/api/reports", json={"import_id": import_.id, "last": last})
+        assert response.status_code == 422
+    assert writer.facts == []

@@ -5,7 +5,7 @@ from sqlalchemy import Row, Select, case, func, select
 from sqlalchemy.orm import Session
 
 from app.models import ActionItem, BusinessReport, CustomerRequest, Import, User
-from app.models.enums import Priority
+from app.models.enums import ImportSource, Priority
 from app.schemas.audit import EntityType
 from app.schemas.reports import (
     ActionRead,
@@ -32,25 +32,33 @@ class NothingToReport(Exception):
 
 
 def create_report(
-    session: Session, user: User, writer: ReportWriter, import_id: int
+    session: Session, user: User, writer: ReportWriter, import_id: int, last: int | None = None
 ) -> ReportRead | None:
-    """Write a report about one import. Returns None if there is no such import."""
-    filename = session.scalar(
-        select(Import.filename).where(
+    """Write a report about one import, or only its `last` newest requests. Returns None if
+    there is no such import."""
+    found = session.execute(
+        select(Import.filename, Import.source).where(
             Import.id == import_id, Import.user_id == user.id, Import.deleted_at.is_(None)
         )
-    )
-    if filename is None:
+    ).one_or_none()
+    if found is None:
         return None
+    filename, source = found
     user_id = user.id
-    statistics, trends_complete = _get_statistics(session, user, import_id)
+    request_ids = None
+    title = f"Customer request report: {filename}"
+    if last is not None:
+        request_ids = _newest(session, user, import_id, last)
+        kind = "emails" if source == ImportSource.EMAIL else "requests"
+        title = f"Customer request report: last {len(request_ids)} {kind}"
+    statistics, trends_complete = _get_statistics(session, user, import_id, request_ids)
     if not statistics.analyzed_requests:
         raise NothingToReport
     facts = json.dumps(
         {
             "figures": statistics.model_dump(mode="json", exclude={"unverified_numbers"}),
             "categories_compared": trends_complete,
-            "examples": _get_examples(session, user, import_id),
+            "examples": _get_examples(session, user, import_id, request_ids),
         },
         ensure_ascii=False,
     )
@@ -61,7 +69,7 @@ def create_report(
     statistics.unverified_numbers = find_unverified_numbers(draft, facts)
     report = BusinessReport(
         import_id=import_id,
-        title=f"Customer request report: {filename}"[:255],
+        title=title[:255],
         executive_summary=draft.executive_summary,
         report_content=ReportContent(**draft.model_dump()).model_dump(mode="json"),
         statistics=statistics.model_dump(mode="json"),
@@ -84,7 +92,8 @@ def create_report(
         EntityType.REPORT,
         report.id,
         "report_generated",
-        new={"model": writer.model, "import_id": import_id},
+        new={"model": writer.model, "import_id": import_id}
+        | ({"last": last} if last is not None else {}),
     )
     session.commit()
     return get_report(session, user, report.id)
@@ -151,7 +160,20 @@ def _summarize(row: Row) -> dict:
     }
 
 
-def _get_statistics(session: Session, user: User, import_id: int) -> tuple[ReportStatistics, bool]:
+def _newest(session: Session, user: User, import_id: int, last: int) -> list[int]:
+    """The import's newest requests, by when they were sent, then by when they were saved."""
+    return list(
+        session.scalars(
+            with_latest_analysis(select(CustomerRequest.id), user, import_id)
+            .order_by(CustomerRequest.submitted_at.desc().nulls_last(), CustomerRequest.id.desc())
+            .limit(last)
+        )
+    )
+
+
+def _get_statistics(
+    session: Session, user: User, import_id: int, request_ids: list[int] | None
+) -> tuple[ReportStatistics, bool]:
     total, analyzed, open_, review, first, last = session.execute(
         with_latest_analysis(
             select(
@@ -164,10 +186,11 @@ def _get_statistics(session: Session, user: User, import_id: int) -> tuple[Repor
             ),
             user,
             import_id,
+            request_ids,
         )
     ).one()
-    breakdown = get_breakdown(session, user, import_id)
-    trends = get_trends(session, user, import_id)
+    breakdown = get_breakdown(session, user, import_id, request_ids)
+    trends = get_trends(session, user, import_id, request_ids)
     statistics = ReportStatistics(
         total_requests=total,
         analyzed_requests=analyzed,
@@ -184,7 +207,9 @@ def _get_statistics(session: Session, user: User, import_id: int) -> tuple[Repor
     return statistics, trends.analysis_complete
 
 
-def _get_examples(session: Session, user: User, import_id: int) -> list[dict]:
+def _get_examples(
+    session: Session, user: User, import_id: int, request_ids: list[int] | None
+) -> list[dict]:
     """The most urgent requests, newest first within each priority."""
     urgency = case(
         {Priority.CRITICAL: 0, Priority.HIGH: 1, Priority.MEDIUM: 2},
@@ -196,6 +221,7 @@ def _get_examples(session: Session, user: User, import_id: int) -> list[dict]:
             select(CustomerRequest.category, CustomerRequest.priority, LatestAnalysis.summary),
             user,
             import_id,
+            request_ids,
         )
         .where(LatestAnalysis.id.is_not(None))
         .order_by(urgency, CustomerRequest.submitted_at.desc().nulls_last(), CustomerRequest.id)

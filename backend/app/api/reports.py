@@ -30,9 +30,10 @@ def list_reports(session: SessionDep, user: CurrentUser) -> list[ReportListItem]
 def create_report(
     body: ReportCreate, session: SessionDep, user: CurrentUser, client: ClientDep
 ) -> ReportRead:
-    """Write a report about one import. This calls Gemini once and can take a minute."""
+    """Write a report about one import, or its `last` newest requests. This calls Gemini once
+    and can take a minute."""
     try:
-        report = reports.create_report(session, user, client, body.import_id)
+        report = reports.create_report(session, user, client, body.import_id, body.last)
     except reports.NothingToReport:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,

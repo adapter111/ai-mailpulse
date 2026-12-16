@@ -6,10 +6,22 @@ import { useState } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import { formatDay } from "@/lib/labels";
 import type { ImportRecord } from "@/types/api";
+
+/** A report on emails covers only the newest ones. Files are reported on as a whole. */
+const EMAIL_AMOUNTS = [10, 25, 50, 100];
 
 export function ReportForm({ imports }: { imports: ImportRecord[] }) {
   const router = useRouter();
@@ -17,6 +29,9 @@ export function ReportForm({ imports }: { imports: ImportRecord[] }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const importId = chosen ?? String(imports[0].id);
+  const [last, setLast] = useState(String(EMAIL_AMOUNTS[0]));
+  const isEmail =
+    imports.find((item) => String(item.id) === importId)?.source === "email";
 
   async function create() {
     setBusy(true);
@@ -24,7 +39,10 @@ export function ReportForm({ imports }: { imports: ImportRecord[] }) {
     const response = await fetch("/api/reports", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ import_id: Number(importId) }),
+      body: JSON.stringify({
+        import_id: Number(importId),
+        last: isEmail ? Number(last) : null,
+      }),
     }).catch(() => null);
     const result = await response?.json().catch(() => null);
     setBusy(false);
@@ -58,10 +76,26 @@ export function ReportForm({ imports }: { imports: ImportRecord[] }) {
           >
             {imports.map((item) => (
               <NativeSelectOption key={item.id} value={item.id}>
-                {item.filename} ({item.processed_records} requests, {formatDay(item.created_at)})
+                {item.source === "email"
+                  ? `${item.filename} (${item.processed_records} emails)`
+                  : `${item.filename} (${item.processed_records} requests, ${formatDay(item.created_at)})`}
               </NativeSelectOption>
             ))}
           </NativeSelect>
+          {isEmail && (
+            <NativeSelect
+              aria-label="Emails to report on"
+              value={last}
+              disabled={busy}
+              onChange={(event) => setLast(event.target.value)}
+            >
+              {EMAIL_AMOUNTS.map((amount) => (
+                <NativeSelectOption key={amount} value={amount}>
+                  Last {amount} emails
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          )}
           <Button disabled={busy} onClick={create}>
             {busy ? "Writing the report…" : "Create report"}
           </Button>

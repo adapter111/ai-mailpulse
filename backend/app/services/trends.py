@@ -20,7 +20,12 @@ MIN_SIGNIFICANCE = 2.0
 MIN_ANALYZED_SHARE = 0.9
 
 
-def get_trends(session: Session, user: User, import_id: int | None = None) -> TrendOverview:
+def get_trends(
+    session: Session,
+    user: User,
+    import_id: int | None = None,
+    request_ids: list[int] | None = None,
+) -> TrendOverview:
     """Compare the latest weeks with the same number of weeks before them.
 
     Weeks are counted back from the latest request, so the last one is always complete. Requests
@@ -36,6 +41,7 @@ def get_trends(session: Session, user: User, import_id: int | None = None) -> Tr
             ),
             user,
             import_id,
+            request_ids,
         ).where(CustomerRequest.submitted_at <= datetime.now(UTC))
     ).all()
     dated = [(row.submitted_at.astimezone(UTC).date(), row) for row in rows]

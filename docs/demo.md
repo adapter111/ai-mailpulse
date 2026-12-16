@@ -18,18 +18,18 @@ Keep `data/sample_small.csv` for the live part. It has 10 messages and normally 
 
 | Step | Do this | Point out |
 | --- | --- | --- |
-| 1 | Open **Imports** and choose `sample_small.csv` | The app suggests the columns and shows what it will import before saving |
+| 1 | Open **More → Imports** and choose `sample_small.csv` | The app suggests the columns and shows what it will import before saving |
 | 2 | Import it, go to the **Dashboard** and click **Analyze** | Progress is live, and finished results are saved along the way |
 | 3 | Read the headline and look at the weekly chart | Delivery requests roughly tripled. Python calculates this, not the AI |
 | 4 | Choose **Priority** in the chart below and click the **Critical** bar | Every bar opens the matching requests |
 | 5 | Choose a request about a hot battery or an electric shock. It opens beside the list | The AI explains its choice, and a person is asked to check it |
 | 6 | Set the status to **In progress** and add a note | The history at the bottom records each step |
 | 7 | Open another request and change its priority | The AI's suggestion stays visible beside the correction |
-| 8 | Open **Learning** | The correction is in the list, and the AI gets it as an example with the next analysis |
+| 8 | Open **More → Learning** | The correction is in the list, and the AI gets it as an example with the next analysis |
 | 9 | Go back to the **Dashboard** | The **new** figure has gone down |
 | 10 | Open **Reports**, choose `sample_requests.csv` and click **Create report** | This takes one Gemini call. Download it as PDF |
 | 11 | Open **Actions**, approve one action, then mark it as **Done** | Nothing happens without approval |
-| 12 | Open the **Log** | It shows every decision made during the demo |
+| 12 | Open **More → Log** | It shows every decision made during the demo |
 
 ## If something goes wrong
 

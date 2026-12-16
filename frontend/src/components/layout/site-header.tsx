@@ -1,5 +1,7 @@
 "use client";
 
+import { Menu } from "@base-ui/react/menu";
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
@@ -9,33 +11,85 @@ import { cn } from "@/lib/utils";
 
 const pages = [
   { label: "Dashboard", href: "/" },
-  { label: "Imports", href: "/imports" },
   { label: "Email", href: "/email" },
   { label: "Requests", href: "/requests" },
   { label: "Reports", href: "/reports" },
   { label: "Actions", href: "/actions" },
+];
+
+/** Pages used less often, behind the "More" button. */
+const morePages = [
+  { label: "Imports", href: "/imports" },
   { label: "Learning", href: "/learning" },
   { label: "Log", href: "/audit" },
   { label: "Bin", href: "/bin" },
 ];
 
-function PageLinks({ pathname }: { pathname: string | null }) {
-  return pages.map(({ label, href }) => {
-    const current = href === "/" ? pathname === href : pathname?.startsWith(href);
-    return (
-      <Link
-        key={href}
-        href={href}
-        aria-current={current ? "page" : undefined}
+const isCurrent = (href: string, pathname: string | null) =>
+  href === "/" ? pathname === href : Boolean(pathname?.startsWith(href));
+
+const linkClass =
+  "rounded-full px-2.5 py-2 sm:px-3.5 text-[0.9375rem] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
+
+function MoreMenu({ pathname }: { pathname: string | null }) {
+  const current = morePages.find(({ href }) => isCurrent(href, pathname));
+  return (
+    <Menu.Root>
+      <Menu.Trigger
         className={cn(
-          "rounded-full px-2.5 py-2 sm:px-3.5 text-[0.9375rem] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+          linkClass,
+          "inline-flex items-center gap-1 data-popup-open:text-foreground",
           current && "bg-muted text-foreground",
         )}
       >
-        {label}
-      </Link>
-    );
-  });
+        {/* Shows which of its pages is open. */}
+        {current?.label ?? "More"}
+        <ChevronDown aria-hidden className="size-4" />
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner
+          className="z-50 outline-none"
+          sideOffset={6}
+          align="end"
+        >
+          <Menu.Popup className="min-w-40 origin-[var(--transform-origin)] rounded-2xl bg-popover p-1.5 text-popover-foreground shadow-xl outline-none transition-[opacity,scale] duration-150 data-ending-style:scale-97 data-ending-style:opacity-0 data-starting-style:scale-97 data-starting-style:opacity-0">
+            {morePages.map(({ label, href }) => (
+              <Menu.LinkItem
+                key={href}
+                closeOnClick
+                aria-current={isCurrent(href, pathname) ? "page" : undefined}
+                className="block rounded-xl px-3.5 py-2 text-[0.9375rem] text-muted-foreground outline-none data-highlighted:bg-muted data-highlighted:text-foreground aria-[current=page]:text-foreground"
+                render={<Link href={href} />}
+              >
+                {label}
+              </Menu.LinkItem>
+            ))}
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  );
+}
+
+function PageLinks({ pathname }: { pathname: string | null }) {
+  return (
+    <>
+      {pages.map(({ label, href }) => {
+        const current = isCurrent(href, pathname);
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={current ? "page" : undefined}
+            className={cn(linkClass, current && "bg-muted text-foreground")}
+          >
+            {label}
+          </Link>
+        );
+      })}
+      <MoreMenu pathname={pathname} />
+    </>
+  );
 }
 
 function CurrentPageLinks() {

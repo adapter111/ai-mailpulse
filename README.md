@@ -19,7 +19,8 @@ AI suggests; a person decides.
 4. **Review:** correct the AI's category or priority, change the status and add notes.
 5. **Learn:** your corrections go along as examples with new analyses. The Learning page shows how often
    people agree with the AI, and lets you choose which corrections it gets.
-6. **Report:** creates a summary with problems, risks and recommendations, as PDF or Markdown.
+6. **Report:** creates a summary with problems, risks and recommendations, as PDF or Markdown,
+   for a whole file or the last 10 to 100 emails.
 7. **Act:** suggested tasks wait on the Actions page until someone approves or rejects them. Approved
    ones can be marked as done.
 
@@ -140,7 +141,7 @@ npm run dev
 | Dashboard | http://localhost:3000 |
 | API documentation | http://localhost:8000/docs |
 
-To try it, open **Imports** and choose one of these files of made-up e-commerce messages:
+To try it, open **More → Imports** and choose one of these files of made-up e-commerce messages:
 
 - `data/sample_small.csv`: 10 messages. Analyzing them takes one Gemini call.
 - `data/sample_multilingual.csv`: 10 messages in 7 languages. This also takes one call.

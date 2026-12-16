@@ -8,6 +8,8 @@ from app.schemas.analysis import ShortText
 from app.schemas.dashboard import Share
 from app.schemas.trends import Trend
 
+MAX_LAST = 100
+
 
 class Problem(BaseModel):
     title: ShortText
@@ -58,6 +60,8 @@ class ReportStatistics(BaseModel):
 
 class ReportCreate(BaseModel):
     import_id: int = Field(gt=0, le=2**31 - 1)
+    # Only the newest requests of the import, such as the last 10 emails. All when empty.
+    last: int | None = Field(default=None, ge=1, le=MAX_LAST)
 
 
 class ReportListItem(BaseModel):
