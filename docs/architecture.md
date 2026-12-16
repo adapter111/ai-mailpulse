@@ -8,6 +8,8 @@ How the app is built, and why. For setup, see the [README](../README.md).
 flowchart TD
     CSV["CSV file"] --> Check["Check file, map columns, find duplicates"]
     Check --> Requests[("requests")]
+    Mail["Inbox, over IMAP"] --> Prefix["Keep emails whose subject starts with the prefix"]
+    Prefix --> Requests
     Requests --> Classify["Gemini: classify 10 messages per call"]
     Classify --> Validate["Validate each result"]
     Validate -->|valid| Analyses[("ai_analyses")]
@@ -55,11 +57,15 @@ erDiagram
     imports ||--o{ business_reports : "is described by"
     business_reports ||--o{ action_items : suggests
     users ||--o{ audit_logs : causes
+    users ||--o| mailboxes : checks
 ```
 
 - **`requests` holds the current category and priority. `ai_analyses` holds what the AI said.**
   Correcting a value never hides the AI's original answer.
 - **Analyzing again adds a row** to `ai_analyses`, so earlier results stay available.
+- **All emails go into one import** with `source` set to `email`. If it is deleted, the next
+  email starts a new one. `mailboxes` remembers the last email looked at (its IMAP UID), so each
+  email is read once, and the Message-ID tells duplicates apart.
 - **`audit_logs` points to records by type and ID** instead of a foreign key, so one table covers
   requests, reports and actions.
 
@@ -127,6 +133,8 @@ says that isn't needed. The flag shows while the request is still new.
 | Invalid AI answer | One retry, then the request is marked as failed and can be tried again |
 | Two people change the same request | The changes are handled one after the other, each logged with the right old value |
 | Reviewing an outdated AI result | The review is refused, with a request to reload |
+| Wrong mailbox password or server | The check stops, and the Email page says what to fix |
+| Many new emails at once | 50 per check; the rest wait for the next one |
 | Backend or database not running | Pages load and say that data is unavailable |
 
 ## Deliberately left out

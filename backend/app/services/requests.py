@@ -162,6 +162,7 @@ def get_request(session: Session, user: User, request_id: int) -> RequestDetail 
         submitted_at=request.submitted_at,
         imported_at=request.created_at,
         filename=filename,
+        sender=request.sender,
         analysis=analyses[0] if analyses else None,
         earlier_analyses=analyses[1:],
         notes=[NoteRead.model_validate(note) for note in notes],

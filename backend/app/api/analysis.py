@@ -8,7 +8,7 @@ from app.core.database import get_engine
 from app.schemas.analysis import AnalysisOverview, AnalysisStart
 from app.services import analysis
 from app.services.analysis import AlreadyRunning, AnalysisRunner, SessionFactory
-from app.services.gemini import GeminiClient
+from app.services.gemini import Classifier, GeminiClient
 
 router = APIRouter(prefix="/analysis", tags=["analysis"])
 
@@ -20,6 +20,11 @@ def get_runner() -> AnalysisRunner:
 def get_session_factory() -> SessionFactory:
     """The background run outlives the HTTP request, so it opens its own sessions."""
     return lambda: Session(get_engine())
+
+
+def get_optional_client(settings: SettingsDep) -> Classifier | None:
+    """The AI, or None if no key is set."""
+    return GeminiClient(settings) if settings.gemini_configured else None
 
 
 def get_client(settings: SettingsDep) -> GeminiClient:

@@ -100,6 +100,8 @@ class RequestDetail(BaseModel):
     submitted_at: datetime | None
     imported_at: datetime
     filename: str
+    # Only for emails.
+    sender: str | None
     analysis: AnalysisRead | None
     # Replaced results, newest first.
     earlier_analyses: list[AnalysisRead]

@@ -4,7 +4,17 @@ from fastapi import APIRouter, Response, status
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.api import actions, analysis, audit, bin, imports, learning, reports, requests
+from app.api import (
+    actions,
+    analysis,
+    audit,
+    bin,
+    imports,
+    learning,
+    mailbox,
+    reports,
+    requests,
+)
 from app.api.dependencies import CurrentUser, SessionDep, SettingsDep
 from app.schemas.dashboard import DashboardBreakdown, DashboardSummary
 from app.schemas.health import Health
@@ -15,6 +25,7 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api")
 router.include_router(imports.router)
+router.include_router(mailbox.router)
 router.include_router(analysis.router)
 router.include_router(requests.router)
 router.include_router(learning.router)

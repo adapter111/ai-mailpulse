@@ -2,7 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict
 
-from app.models.enums import ImportStatus
+from app.models.enums import ImportSource, ImportStatus
 
 
 class ColumnMapping(BaseModel):
@@ -50,4 +50,5 @@ class ImportRead(BaseModel):
     failed_records: int
     duplicate_records: int
     status: ImportStatus
+    source: ImportSource
     created_at: datetime

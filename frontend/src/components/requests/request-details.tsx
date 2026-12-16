@@ -85,7 +85,8 @@ export function RequestDetails({
           </div>
         )}
         <p className="text-sm text-muted-foreground">
-          Sent: {formatSentAt(request.submitted_at)}. Imported from {request.filename}.
+          Sent: {formatSentAt(request.submitted_at)}
+          {request.sender && ` by ${request.sender}`}. Imported from {request.filename}.
           {analysis?.language && ` Language: ${languageLabel(analysis.language)}.`}
         </p>
         <div className="flex flex-wrap gap-x-6 gap-y-4">

@@ -13,7 +13,7 @@ from google.genai.models import Models
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.orm import Session
 
-from app.api.analysis import get_client, get_runner, get_session_factory
+from app.api.analysis import get_client, get_optional_client, get_runner, get_session_factory
 from app.core.config import Settings, get_settings
 from app.core.database import get_session
 from app.main import app
@@ -119,6 +119,7 @@ class InlineRunner(AnalysisRunner):
 def classifier(client: TestClient, session: Session) -> FakeClassifier:
     fake, runner = FakeClassifier(), InlineRunner()
     app.dependency_overrides[get_client] = lambda: fake
+    app.dependency_overrides[get_optional_client] = lambda: fake
     app.dependency_overrides[get_runner] = lambda: runner
     app.dependency_overrides[get_session_factory] = lambda: lambda: nullcontext(session)
     return fake

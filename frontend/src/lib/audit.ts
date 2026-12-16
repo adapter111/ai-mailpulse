@@ -62,6 +62,10 @@ export function describeEntry(entry: AuditEntry): string {
       return "Correction allowed as an example for the AI";
     case "example_refused":
       return "Correction no longer used as an example for the AI";
+    case "emails_imported": {
+      const count = Number(entry.new_value?.count ?? 0);
+      return count === 1 ? "1 email imported" : `${count} emails imported`;
+    }
     case "report_generated":
       return "Report created";
     case "approval_changed": {

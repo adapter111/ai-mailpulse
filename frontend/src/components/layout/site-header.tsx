@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 const pages = [
   { label: "Dashboard", href: "/" },
   { label: "Imports", href: "/imports" },
+  { label: "Email", href: "/email" },
   { label: "Requests", href: "/requests" },
   { label: "Reports", href: "/reports" },
   { label: "Actions", href: "/actions" },

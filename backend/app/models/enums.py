@@ -45,6 +45,11 @@ class ImportStatus(StrEnum):
     FAILED = "failed"
 
 
+class ImportSource(StrEnum):
+    CSV = "csv"
+    EMAIL = "email"
+
+
 class AnalysisStatus(StrEnum):
     PENDING = "pending"
     COMPLETED = "completed"

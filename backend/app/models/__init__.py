@@ -6,6 +6,7 @@ from app.models.tables import (
     BusinessReport,
     CustomerRequest,
     Import,
+    Mailbox,
     RequestNote,
     User,
 )
@@ -18,6 +19,7 @@ __all__ = [
     "BusinessReport",
     "CustomerRequest",
     "Import",
+    "Mailbox",
     "RequestNote",
     "User",
 ]

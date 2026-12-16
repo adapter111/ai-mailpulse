@@ -20,7 +20,42 @@ export type ImportRecord = {
   failed_records: number;
   duplicate_records: number;
   status: "pending" | "processing" | "completed" | "failed";
+  source: "csv" | "email";
   created_at: string;
+};
+
+/** See `app/schemas/mailbox.py`. */
+export type Mailbox = {
+  address: string | null;
+  server: string | null;
+  suggested_server: string | null;
+  subject_prefix: string;
+  check_automatically: boolean;
+  check_interval_minutes: number;
+  analyze_automatically: boolean;
+  password_set: boolean;
+  gemini_configured: boolean;
+  last_checked_at: string | null;
+  last_error: string | null;
+};
+
+export type MailboxUpdate = Pick<
+  Mailbox,
+  | "address"
+  | "server"
+  | "subject_prefix"
+  | "check_automatically"
+  | "check_interval_minutes"
+  | "analyze_automatically"
+>;
+
+export type MailCheckResult = {
+  imported: number;
+  duplicates: number;
+  skipped: number;
+  more: boolean;
+  analysis_started: boolean;
+  mailbox: Mailbox;
 };
 
 export type ColumnMapping = {
@@ -181,6 +216,8 @@ export type RequestDetail = {
   submitted_at: string | null;
   imported_at: string;
   filename: string;
+  /** Only for emails. */
+  sender: string | null;
   analysis: Analysis | null;
   earlier_analyses: Analysis[];
   notes: RequestNote[];

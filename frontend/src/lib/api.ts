@@ -11,6 +11,7 @@ import type {
   Health,
   ImportRecord,
   LearningOverview,
+  Mailbox,
   RequestDetail,
   ReportDetail,
   ReportSummary,
@@ -78,5 +79,7 @@ export const getActions = (status: ApprovalStatus | null) =>
 export const getAudit = (query: string) => get<AuditPage>(`/audit?${query}`);
 
 export const getLearning = () => get<LearningOverview>("/learning");
+
+export const getMailbox = () => get<Mailbox>("/mailbox");
 
 export const getBin = () => get<BinItem[]>("/bin");

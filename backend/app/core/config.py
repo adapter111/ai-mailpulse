@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     # Keeps the app under the per-minute limit. Your limits: https://aistudio.google.com/rate-limit
     gemini_requests_per_minute: int = Field(default=10, gt=0)
 
+    # The password for the address on the Email page. Most providers need an app password.
+    mailbox_password: SecretStr = SecretStr("")
+
     @property
     def database_url(self) -> URL:
         return self.database_url_for(self.postgres_db)
@@ -41,6 +44,10 @@ class Settings(BaseSettings):
     @property
     def gemini_configured(self) -> bool:
         return bool(self.gemini_api_key.get_secret_value().strip())
+
+    @property
+    def mailbox_configured(self) -> bool:
+        return bool(self.mailbox_password.get_secret_value())
 
 
 @lru_cache

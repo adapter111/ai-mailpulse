@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import ForeignKey, Index, String, Text
+from sqlalchemy import BigInteger, ForeignKey, Index, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -11,6 +11,7 @@ from app.models.enums import (
     ApprovalStatus,
     Category,
     ConfidenceLevel,
+    ImportSource,
     ImportStatus,
     Priority,
     RequestStatus,
@@ -42,6 +43,10 @@ class Import(CreatedAt, Deletable, Base):
     duplicate_records: Mapped[int] = mapped_column(server_default="0")
     status: Mapped[ImportStatus] = mapped_column(
         enum_column(ImportStatus, "status"), server_default=ImportStatus.PENDING.value
+    )
+    # A CSV file, or the emails from the mailbox. All emails go into one import.
+    source: Mapped[ImportSource] = mapped_column(
+        enum_column(ImportSource, "source"), server_default=ImportSource.CSV.value
     )
 
     requests: Mapped[list[CustomerRequest]] = relationship(
@@ -78,6 +83,10 @@ class CustomerRequest(CreatedAt, Deletable, Base):
         server_default=AnalysisStatus.PENDING.value,
         index=True,
     )
+    # Only for emails: who sent it, and its Message-ID header, which tells duplicates apart.
+    # The sender is shown to people but never sent to the AI.
+    sender: Mapped[str | None] = mapped_column(String(320))
+    email_id: Mapped[str | None] = mapped_column(String(255), index=True)
 
     import_: Mapped[Import] = relationship(back_populates="requests")
     analyses: Mapped[list[AIAnalysis]] = relationship(
@@ -195,3 +204,28 @@ class AuditLog(CreatedAt, Deletable, Base):
     action: Mapped[str] = mapped_column(String(100))
     old_value: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     new_value: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+
+
+class Mailbox(Base):
+    """The email address whose inbox is checked for requests. The password is in `.env`."""
+
+    __tablename__ = "mailboxes"
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    address: Mapped[str | None] = mapped_column(String(320))
+    # The IMAP server. When empty, it is guessed from the address.
+    server: Mapped[str | None] = mapped_column(String(255))
+    # Only emails whose subject starts with this become requests. Case doesn't matter.
+    subject_prefix: Mapped[str] = mapped_column(String(50), server_default="!ops")
+    check_automatically: Mapped[bool] = mapped_column(server_default="false")
+    check_interval_minutes: Mapped[int] = mapped_column(server_default="5")
+    analyze_automatically: Mapped[bool] = mapped_column(server_default="false")
+    # Where the last check stopped, so each email is looked at once. IMAP numbers emails with
+    # UIDs, which stay valid for as long as the server's UIDVALIDITY stays the same.
+    uid_validity: Mapped[int | None] = mapped_column(BigInteger)
+    last_uid: Mapped[int | None] = mapped_column(BigInteger)
+    last_checked_at: Mapped[datetime | None]
+    # Why the last check failed, in words for the user. Empty if it worked.
+    last_error: Mapped[str | None] = mapped_column(Text)

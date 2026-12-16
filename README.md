@@ -10,6 +10,7 @@ AI suggests; a person decides.
 ## What it does
 
 1. **Import:** checks a CSV file, shows what will happen, and skips duplicates and empty messages.
+   Emails can come in too: those whose subject starts with a prefix such as `!ops` become requests.
 2. **Classify:** Google Gemini gives each message a category, priority, sentiment, summary and
    suggested next step.
    Messages can be in any language: the app shows which one, and an English translation.
@@ -155,6 +156,29 @@ Then go to the dashboard and click **Analyze** to classify some of them. Start w
 Restart the backend after changing `.env`. The key is only used by the backend, and `.env` is
 ignored by Git, so never put a real key in `.env.example`.
 
+## Email
+
+The app can check an inbox and turn emails into requests, but only those whose subject starts with
+a prefix, `!ops` by default. It reads the inbox over IMAP and never marks, moves or deletes an email.
+
+1. In your mail account, turn on two-step verification and create an **app password**. Gmail,
+   iCloud, Yahoo and most others need one for IMAP; your usual password won't work. Personal
+   Outlook.com accounts no longer allow app passwords for IMAP.
+2. Add it to `.env` and restart the backend:
+
+   ```text
+   MAILBOX_PASSWORD=yourapppassword
+   ```
+
+3. Open **Email** in the app, enter the address and save. The mail server is guessed from the
+   address; type it in if the guess is wrong.
+4. Click **Check now**, or turn on checking every few minutes. The first check also looks at the
+   past 7 days.
+
+All emails go into one import called "Email: your address", which you can delete like any other.
+Analyzing new emails right away is off by default. When it's on, the subject and text go to Gemini,
+not the sender's address. Checking the inbox itself never calls Gemini.
+
 ## Windows
 
 Install [Git](https://git-scm.com/download/win), [Python 3.14](https://www.python.org/downloads/),
@@ -272,3 +296,4 @@ frontend/
 - The backend must run as a single process, because the progress of an analysis is kept in memory.
 - CSV files must be UTF-8, at most 5 MB and 5,000 rows.
 - Dates must look like `2026-12-31` or `31.12.2026`. Others are left empty.
+- One mailbox, and only its inbox. Each check takes at most 50 matching emails; the next takes the rest.
